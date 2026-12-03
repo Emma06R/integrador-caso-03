@@ -6,7 +6,7 @@
 | **Proceso que se automatiza** | Citas con confirmación y recordatorio 24 h antes. Si el paciente no confirma en 2 h, el horario se libera y se ofrece al primero de la lista de espera. |
 | **Restricción del caso** | No hay citas de 14:00 a 16:00 ni en domingo. |
 | **Cómo funciona** | El paciente pide su cita en un formulario de Google → un script de Google Apps Script la valida y la registra → los recordatorios, la confirmación y la lista de espera corren solos en la nube → el consultorio recibe el reporte por correo. |
-| **Equipo** | Josué Emmanuel Ramírez Cruz ([@Emma06R](https://github.com/Emma06R)) · [Nombre de tu compañero] ([@usuario](https://github.com/usuario)) |
+| **Equipo** | Josué Emmanuel Ramírez Cruz ([@Emma06R](https://github.com/Emma06R)) · José Ricardo Orozco Sauceda |
 | **Materia** | Fundamentos de Ingeniería de Software (SCC-1007) · TecNM Campus Matehuala |
 | **Video de demostración** | [Pendiente: liga al video de 2 minutos] |
 
