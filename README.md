@@ -1,1 +1,24 @@
-# Consultorio-Dental-Caso03
+# Integrador · Caso 03 · Consultorio dental
+
+| | |
+|---|---|
+| **Empresa (cliente ficticio)** | Consultorio Dental Sonrisa Clara, Matehuala, S.L.P. |
+| **Proceso que se automatiza** | Citas con confirmación y recordatorio 24 h antes. Si el paciente no confirma en 2 h, el horario se libera y se ofrece al primero de la lista de espera. |
+| **Restricción del caso** | No hay citas de 14:00 a 16:00 ni en domingo. |
+| **Cómo funciona** | El paciente pide su cita en un formulario de Google → un script de Google Apps Script la valida y la registra → los recordatorios, la confirmación y la lista de espera corren solos en la nube → el consultorio recibe el reporte por correo. |
+| **Equipo** | Josué Emmanuel Ramírez Cruz ([@Emma06R](https://github.com/Emma06R)) · [Nombre de tu compañero] ([@usuario](https://github.com/usuario)) |
+| **Materia** | Fundamentos de Ingeniería de Software (SCC-1007) · TecNM Campus Matehuala |
+| **Video de demostración** | [Pendiente: liga al video de 2 minutos] |
+
+## Contenido del repositorio
+
+| Archivo | Misión |
+|---|---|
+| [2-negocio.md](2-negocio.md) | 2 · Lienzo del modelo de negocio y ahorro estimado |
+| [3-requisitos.md](3-requisitos.md) | 3 · Requisitos con su criterio «se cumple si…» |
+| [4-planos.md](4-planos.md) | 4 · Casos de uso, clases y trazabilidad |
+| [5-herramientas.md](5-herramientas.md) | 5 · Comparación de herramientas, ficha del stack y decisiones |
+| [6-flujo.md](6-flujo.md) y [/flujo](flujo) | 6 · Diagrama del flujo y código exportado |
+| [7-calidad.md](7-calidad.md) | 7 · Indicadores, pruebas y revisión de código |
+
+> Todos los datos de pacientes del proyecto son **inventados**.
