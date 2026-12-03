@@ -1,8 +1,11 @@
+<p align="center"><img src="img/cadencia-logo.png" alt="Cadencia · Consultas que fluyen. Clínicas que crecen." width="420"></p>
+
 # Integrador · Caso 03 · Consultorio dental
 
 | | |
 |---|---|
-| **Empresa (cliente ficticio)** | Consultorio Dental Sonrisa Clara, Matehuala, S.L.P. |
+| **Nuestra empresa** | **Cadencia**: automatización de citas para clínicas dentales. *Consultas que fluyen. Clínicas que crecen.* |
+| **Cliente (ficticio)** | Consultorio Dental Sonrisa Clara, Matehuala, S.L.P. |
 | **Proceso que se automatiza** | Citas con confirmación y recordatorio 24 h antes. Si el paciente no confirma en 2 h, el horario se libera y se ofrece al primero de la lista de espera. |
 | **Restricción del caso** | No hay citas de 14:00 a 16:00 ni en domingo. |
 | **Cómo funciona** | El paciente pide su cita en un formulario de Google → un script de Google Apps Script la valida y la registra → los recordatorios, la confirmación y la lista de espera corren solos en la nube → el consultorio recibe el reporte por correo. |

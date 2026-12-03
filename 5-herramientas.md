@@ -42,6 +42,7 @@ Calificación del 1 al 5, multiplicada por el peso. Las tres opciones salen del 
 | JSON | Formato de datos | RFC 8259 | `appsscript.json`: manifiesto con la zona horaria y la versión del runtime (archivo de versiones del proyecto). | — |
 | Markdown | Formato de datos | GitHub Flavored Markdown | Los archivos `.md` de la documentación. | Documento de Word: la práctica pide todo en el repositorio. |
 | Mermaid | Formato de datos | El que interpreta GitHub (dic 2026) | Diagramas de casos de uso, clases y flujo dentro de los `.md`. | Imágenes: no se pueden editar ni revisar en los commits. |
+| PNG | Formato de datos | PNG 1.2 (ISO/IEC 15948) | `img/cadencia-logo.png`: logotipo de nuestra empresa en la portada. | JPG: pierde nitidez en las letras del logotipo. |
 | GitHub | Servicio o API | Servicio web (dic 2026) | Repositorio, tablero de Projects, hitos e issues. | GitLab: el docente pide GitHub. |
 
 ## 3. Decisiones de diseño
