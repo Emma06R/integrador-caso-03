@@ -1,4 +1,4 @@
-<p align="center"><img src="img/cadencia-logo.png" alt="Cadencia · Consultas que fluyen. Clínicas que crecen." width="420"></p>
+![Cadencia · Consultas que fluyen. Clínicas que crecen.](img/cadencia-logo.png)
 
 # Integrador · Caso 03 · Consultorio dental
 
