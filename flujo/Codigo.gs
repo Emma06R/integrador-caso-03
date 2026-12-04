@@ -220,11 +220,20 @@ function reporteDiario() {
 // ===== 7. Correos: UNA sola función para todos los envíos =====
 function avisar_(hoja, fila, para, asunto, nombre, mensaje, folio, boton) {
   const cfg = leerConfig_();
+  const notas = hoja.getRange(fila, COLUMNAS.indexOf('Notas') + 1);
   let enlace = '';
-  if (boton) enlace = `<p><a href="${enlaceConfirmar_(folio, cfg)}" style="background:#C06A3F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">${boton}</a></p>`;
+  if (boton) {
+    // Si no se puede armar el botón, el error queda escrito en «Notas» y el flujo sigue (RNF2).
+    try {
+      enlace = `<p><a href="${enlaceConfirmar_(folio, cfg)}" style="background:#C06A3F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">${boton}</a></p>`;
+    } catch (err) {
+      console.error(err);
+      notas.setValue([notas.getValue(), 'Correo no enviado (botón): ' + err.message].filter(String).join(' · '));
+      return;
+    }
+  }
   const html = `<p>Hola, ${String(nombre).split(' ')[0]}:</p><p>${mensaje}</p>${enlace}<p style="color:#6B6B6B;font-size:13px">Folio: <b>${folio}</b></p>`;
   const resultado = enviarCorreo_(para, asunto, plantilla_(html, cfg));
-  const notas = hoja.getRange(fila, COLUMNAS.indexOf('Notas') + 1);
   if (resultado !== 'ok') notas.setValue([notas.getValue(), resultado].filter(String).join(' · '));
 }
 
