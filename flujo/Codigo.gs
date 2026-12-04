@@ -68,7 +68,9 @@ function alEnviarFormulario(e) {
     const fila = hoja.getRange(e.range.getRow(), 1, 1, hoja.getLastColumn()).getValues()[0];
     const dato = palabra => { const i = enc.findIndex(t => sinAcentos_(t).includes(palabra)); return i < 0 ? '' : fila[i]; };
     if (enc.some(t => sinAcentos_(t).includes('FOLIO'))) {
-      procesarConfirmacion_(String(dato('FOLIO')).trim().toUpperCase(), String(dato('RESPUESTA')));
+      // La respuesta es la pregunta que no es la marca temporal ni el folio (se llame como se llame).
+      const respuesta = fila.find((v, i) => i > 0 && !sinAcentos_(enc[i]).includes('FOLIO') && String(v).trim() !== '');
+      procesarConfirmacion_(String(dato('FOLIO')).trim().toUpperCase(), String(respuesta || ''));
     } else {
       procesarSolicitud_({ recibida: fila[0], nombre: dato('NOMBRE'), correo: dato('CORREO'), telefono: dato('TELEFONO'),
                            motivo: dato('MOTIVO'), fecha: dato('FECHA'), hora: dato('HORA') });
