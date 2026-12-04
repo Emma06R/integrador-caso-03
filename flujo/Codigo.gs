@@ -309,4 +309,4 @@ function fechaTexto_(d) {
   return `${DIAS[d.getDay()]} ${Utilities.formatDate(d, zona_(), 'dd/MM/yyyy')} a las ${Utilities.formatDate(d, zona_(), 'HH:mm')}`;
 }
 
-function sinAcentos_(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); }
+function sinAcentos_(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); }
