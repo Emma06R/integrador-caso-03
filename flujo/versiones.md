@@ -24,6 +24,7 @@ El manifiesto establece la zona horaria `America/Mexico_City`, el runtime `V8`, 
 | Fecha | Versión | Archivos | Commit |
 |---|---|---|---|
 | 06/12/2026 | V2 | `flujo/Codigo.gs`, `flujo/appsscript.json` | [ab67399](https://github.com/Emma06R/integrador-caso-03/commit/ab67399bf10018dcbab5e597723bdf997405a8a6) |
+| 06/12/2026 | V2.1 | Mejoras de presentación de correos en texto plano, sin HTML ni CSS | [3ae5409](https://github.com/Emma06R/integrador-caso-03/commit/3ae5409f856a3bd7e89e1f9d24ec696d8213faad) |
 
 La exportación se realizó con clasp 3.4.1 mediante `clasp clone-script` en una carpeta independiente. Se descargaron dos archivos fuente: `Código.js` y `appsscript.json`. El primero se incorporó al repositorio como `Codigo.gs` para conservar el nombre original. La comprobación local `node --check` no mostró errores. El commit se publicó en la rama `main` y se verificó en GitHub. No se ejecutó `clasp push` como parte de la exportación.
 
