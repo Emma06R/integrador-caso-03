@@ -46,31 +46,32 @@ flowchart LR
     A -.->|Exportacion por el equipo| G[GitHub / flujo]
 ```
 
-GitHub conserva el código y las evidencias; no ejecuta la automatización. El flujo ordinario funciona en los servidores de Google. La exportación y configuración inicial son tareas de desarrollo, no pasos manuales de cada cita. La bitácora persistente y las credenciales privadas son mejoras pendientes de implementar.
+GitHub conserva el código y las evidencias; no ejecuta la automatización. El flujo ordinario funciona en los servidores de Google. La exportación y configuración inicial son tareas de desarrollo, no pasos manuales de cada cita. La bitácora persistente (hoja Bitácora), las credenciales privadas de confirmación, la hoja Notificaciones y el uso de PropertiesService ya están implementados en la versión V2 del código.
 
 ## 3. Ficha del stack
 
-La versión del runtime y la zona horaria se verificaron en [flujo/appsscript.json](flujo/appsscript.json). Los servicios web gestionados no publican un número fijo de versión instalable en el proyecto. No se atribuyen versiones locales sin consultar las herramientas del equipo.
+La versión del runtime y la zona horaria se verificaron en [flujo/appsscript.json](flujo/appsscript.json). Las versiones de las herramientas locales se comprobaron en la terminal del equipo el 6 de diciembre de 2026. Los servicios web gestionados no publican un número fijo de versión instalable en el proyecto.
 
 | Pieza | Tipo | Versión exacta o identificación verificable | Qué hace en el proyecto | Alternativa descartada y motivo |
 |---|---|---|---|---|
 | Google Apps Script | Servicio o API | Runtime V8, confirmado en el manifiesto | Ejecuta las reglas y coordina el flujo. | Make: límites del plan gratuito para sondeos frecuentes. |
 | JavaScript | Lenguaje de programación | JavaScript del runtime V8; sin número de edición ECMAScript fijado por el manifiesto | Implementa las funciones de negocio en Codigo.gs. | Python: requiere otra integración con Forms. |
 | Google Forms / FormApp | Herramienta sin código | Servicio web gestionado; FormApp integrado en Apps Script | Recibe solicitudes y respuestas; permite generar enlaces prellenados. | Interfaz propia: no permitida por la guía. |
-| Google Sheets / SpreadsheetApp | Servicio o API | Servicio web gestionado; API integrada | Guarda solicitudes, citas, espera, configuración y bitácora propuesta. | CSV local: no persiste por sí solo entre ejecuciones en la nube. |
+| Google Sheets / SpreadsheetApp | Servicio o API | Servicio web gestionado; API integrada | Guarda solicitudes, citas, espera, configuración, la hoja Bitácora y la hoja Notificaciones. | CSV local: no persiste por sí solo entre ejecuciones en la nube. |
 | MailApp | Servicio o API | Servicio integrado en Apps Script V8 | Envía avisos, recordatorios, ofertas y reportes; registra el resultado. | SMTP externo: requiere integración y gestión adicional de credenciales. |
 | ScriptApp | Servicio o API | Servicio integrado en Apps Script | Instala el activador de formulario y el temporal. | Un activador por cita: aumenta la cantidad de activadores. |
 | LockService | Servicio o API | Servicio integrado en Apps Script | Serializa las operaciones que modifican reservas compartidas. | Escrituras sin bloqueo: riesgo de conflictos. |
-| Utilities | Servicio o API | Servicio integrado en Apps Script | Formatea fechas y genera identificadores; se prevé el uso de resumen criptográfico para verificar credenciales. | Dependencia externa: innecesaria para el prototipo. |
-| PropertiesService | Servicio o API | Servicio integrado en Apps Script; uso propuesto | Conserva propiedades operativas no públicas cuando sea necesario, como el control del reporte diario. | Variables en memoria: no sobreviven a nuevas ejecuciones. |
+| Utilities | Servicio o API | Servicio integrado en Apps Script | Formatea fechas, genera folios y credenciales con `getUuid()` y guarda solo el resumen SHA-256 de cada credencial (`computeDigest`). | Dependencia externa: innecesaria para el prototipo. |
+| PropertiesService | Servicio o API | Servicio integrado en Apps Script; implementado | Conserva propiedades operativas no públicas, como el identificador del libro y el control del reporte diario para no repetirlo. | Variables en memoria: no sobreviven a nuevas ejecuciones. |
 | JSON | Formato de datos | RFC 8259; manifiesto appsscript.json | Declara V8, zona horaria y dependencias. | Configuración sin archivo: dificulta el control de versiones. |
 | Markdown | Formato de datos | GitHub Flavored Markdown | Documenta misiones y evidencias. | Word: la guía solicita documentación en el repositorio. |
 | Mermaid | Formato de datos | Renderizador gestionado por GitHub; versión no fijada por el equipo | Representa diagramas editables en Markdown. | Diagramas exclusivamente rasterizados: más difíciles de modificar. |
 | PNG | Formato de datos | PNG; edición de la especificación del archivo no verificada | Presenta el logotipo de Cadencia. | JPEG: puede introducir artefactos en texto y bordes. |
+| Git | Herramienta sin código | 2.55.0.windows.5 | Registra los commits locales antes de publicarlos. | Subir archivos desde la web: no conserva bien el historial de cambios. |
 | GitHub | Servicio o API | Servicio web gestionado; rama main | Control de versiones, issues, hitos y tablero. | GitLab: la guía solicita GitHub. |
-| clasp | Herramienta sin código | Pendiente de verificar con `clasp --version` en la terminal del equipo | Exporta el proyecto Apps Script para conservarlo en GitHub. No participa en la ejecución de citas. | Copiado manual: riesgo de omitir cambios o el manifiesto. |
+| clasp | Herramienta sin código | 3.4.1 | Exporta el proyecto Apps Script para conservarlo en GitHub. No participa en la ejecución de citas. | Copiado manual: riesgo de omitir cambios o el manifiesto. |
 
-**Dependencia de desarrollo:** Node.js (20 o posterior, según la documentación de clasp) es el entorno local necesario para la utilidad de exportación. No es un servicio del flujo ni un lenguaje adicional. Su versión real se comprobará con `node --version`. clasp se clasifica como herramienta auxiliar sin código porque su uso de exportación no requiere escribir otro programa. Ambas versiones se anotarán después de comprobarlas. No se incluyen librerías externas en el código de negocio.
+**Dependencias de desarrollo:** Node.js **24.15.0** y npm **11.12.1** son el entorno local necesario para instalar y ejecutar clasp. No son servicios del flujo ni lenguajes adicionales. clasp se clasifica como herramienta auxiliar sin código porque su uso de exportación no requiere escribir otro programa. No se incluyen librerías externas en el código de negocio.
 
 ## 4. Decisiones de diseño
 
@@ -78,39 +79,41 @@ La versión del runtime y la zona horaria se verificaron en [flujo/appsscript.js
 |---|---|---|---|
 | Cómo confirma el paciente | Responder correo; interfaz propia; formulario prellenado | Formulario con folio y credencial privada aleatoria, específica del recordatorio u oferta | El paciente puede confirmar sin interfaz propia. Se valida la credencial, decisión, estado y marca temporal; el folio solo identifica. No se registran credenciales en GitHub ni en la bitácora. |
 | Cómo vigilar los plazos y el reporte | Activador por cita; activador diario separado; revisión periódica centralizada | Activador de formulario y revisión temporal centralizada cada 15 min | Los eventos programados se detectan en la siguiente revisión; la ventana objetivo es de 15 min, no una garantía. La confirmación vence exactamente a las 2 h según su marca temporal. El reporte se genera desde las 20:00 y se controla para evitar repeticiones ordinarias. |
-| Dónde guardar las reglas y estados | Código fijo; CSV; Google Sheets | Hojas Citas y Configuración, más Bitácora propuesta | Permite cambiar parámetros autorizados sin editar código. Las restricciones obligatorias del caso se conservan incluso si cambia la configuración. Se protegen accesos y se registra cada resultado sin datos personales reales. |
+| Dónde guardar las reglas y estados | Código fijo; CSV; Google Sheets | Hojas Citas y Configuración, más Bitácora y Notificaciones | Permite cambiar parámetros autorizados sin editar código. Las restricciones obligatorias del caso se conservan incluso si cambia la configuración. Se protegen accesos y se registra cada resultado sin datos personales reales. |
 
 ## 5. Frecuencia y viabilidad del plan gratuito
 
 Cuotas de referencia de una cuenta de consumidor según Google: 100 destinatarios de correo al día, 90 minutos diarios de ejecución de activadores, 6 minutos por ejecución y 20 activadores por usuario y script. Las cuotas pueden cambiar y dependen de la cuenta; no son mediciones del proyecto.
 
 - Cada 15 min: 96 revisiones nominales al día. Si duran 10 segundos en promedio, consumirían 16 minutos diarios. A esto se agregan los activadores de formulario y demás operaciones. El tiempo real se medirá en la Misión 7.
-- Escenario ilustrativo: 10 solicitudes, 10 recordatorios, 10 confirmaciones y 1 reporte a un destinatario = 31 destinatarios contabilizados; faltaría sumar ofertas, rechazos y reintentos. Verificar disponibilidad mediante `MailApp.getRemainingDailyQuota()` antes del envío.
+- Escenario ilustrativo: 10 solicitudes, 10 recordatorios, 10 confirmaciones y 1 reporte a un destinatario = 31 destinatarios contabilizados; faltaría sumar ofertas, rechazos y reintentos. El código verifica la cuota disponible con `MailApp.getRemainingDailyQuota()` antes de cada envío.
 - La hora de aceptación se determina con la marca temporal de recepción y el límite persistido. Una revisión tardía no amplía las 2 horas. Antes de liberar, se procesan las respuestas oportunas que estén pendientes.
 - El plazo empieza cuando MailApp acepta el envío sin excepción. Eso no garantiza recepción en la bandeja del paciente. Los fallos detectados se registran y reintentan según las reglas de requisitos.
-- El reporte se comprueba dentro del mismo activador periódico desde la hora configurada. Un activador `atHour(20)` por sí solo no garantiza la ventana de 20:00 a 20:15. El código deberá modificarse para cumplir este diseño.
+- El reporte se comprueba dentro del mismo activador periódico desde la hora configurada. Un activador `atHour(20)` por sí solo no garantiza la ventana de 20:00 a 20:15; por eso la versión V2 ya no lo usa y controla con PropertiesService que el reporte se envíe una sola vez por día.
 
 ## 6. Reglas de construcción y control de versiones
 
 | Regla | Situación o compromiso |
 |---|---|
 | Un lenguaje por necesidad | JavaScript para la lógica del flujo. Markdown, Mermaid y JSON son formatos de documentación/configuración, no otros lenguajes de ejecución del negocio. |
-| Versiones | V8 y zona horaria comprobados en appsscript.json del repositorio. Versiones locales de clasp y Node.js pendientes. |
+| Versiones | V8 y zona horaria comprobados en appsscript.json. Versiones locales comprobadas: Node.js 24.15.0, npm 11.12.1, Git 2.55.0.windows.5 y clasp 3.4.1. |
 | Reutilización | Centralizar validación de horarios, envíos, lectura de datos, control de estados y errores; verificar duplicación en la Misión 7. |
 | Sin páginas web | Forms como entrada y correo/Sheets como salida. Las plantillas HTML de correo no constituyen una interfaz web propia. |
 | Ejecución en nube | Arquitectura seleccionada; demostrar con equipos apagados y activadores instalados. |
-| Código sincronizado | Exportar con clasp a /flujo y registrar un commit por cada modificación. La coincidencia con el código activo todavía debe comprobarse. |
-| Protección de información | No subir contraseñas, claves, credenciales de confirmación, datos personales ni archivos locales de autorización. Agregar `.clasprc.json` y `.clasp.json` a `.gitignore` antes de usar clasp. Solo datos ficticios y buzones de prueba controlados por el equipo. |
+| Código sincronizado | El código se exportó con clasp desde Apps Script el 6 de diciembre de 2026 y se publicó en /flujo en el commit `ab67399`. Cada modificación posterior se exporta y se registra en un commit. |
+| Protección de información | No subir contraseñas, claves, credenciales de confirmación, datos personales ni archivos locales de autorización. El archivo `.gitignore` excluye `.clasprc.json`, `.clasp.json`, credenciales, variables de entorno y datos privados. Solo datos ficticios y buzones de prueba controlados por el equipo. |
 | Comprensión del equipo | Ambos integrantes explican las funciones, decisiones y pruebas; ningún archivo se incorpora sin propósito. |
 
-Antes de exportar, comprobar las versiones instaladas:
+Versiones comprobadas en la terminal del equipo el 6 de diciembre de 2026:
 
-```bash
-node --version
-clasp --version
-```
+| Comando | Resultado |
+|---|---|
+| `node --version` | v24.15.0 |
+| `npm --version` | 11.12.1 |
+| `git --version` | git version 2.55.0.windows.5 |
+| `clasp --version` | 3.4.1 |
 
-El equipo autorizado ejecutará la exportación desde una carpeta local de trabajo controlada. Se debe respaldar la versión activa, revisar las diferencias con el repositorio y evitar `clasp push` mientras no se haya validado la corrección. Documentar las versiones reales y el commit sincronizado en `/flujo/versiones.md` al completar la implementación. Los comandos de consulta anteriores no modifican el proyecto.
+El proyecto activo de Apps Script se exportó con clasp a `/flujo` y se publicó en el commit `ab67399` (*feat: implementar motor de automatizacion Cadencia V2*). Los archivos locales de autorización de clasp quedan fuera del repositorio por el `.gitignore`.
 
 ## 7. Referencias y estado de validación
 
@@ -128,4 +131,4 @@ Guía del proyecto integrador, pp. 12–16. Documentación oficial consultada el
 - [GitHub Actions: eventos programados](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 - [GitHub Actions: facturación](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
-**Estado:** selección y decisiones de diseño documentadas; pendientes la comprobación de versiones locales, la sincronización con el proyecto activo y las pruebas de ejecución. Las correcciones de código, formularios y hojas corresponden a la Misión 6; sus resultados y mediciones a la Misión 7.
+**Estado:** selección y decisiones de diseño documentadas; versiones locales comprobadas; código V2 exportado y sincronizado con el repositorio (commit `ab67399`), con bitácora, credenciales privadas de confirmación, PropertiesService y hoja Notificaciones implementados. Las pruebas funcionales de la versión V2 todavía no se dan por aprobadas: su ejecución con evidencias corresponde a la Misión 6 y sus resultados y mediciones a la Misión 7.
