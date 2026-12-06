@@ -300,13 +300,102 @@ function reporteDiario_(cfg){
   if(ok)p.setProperty('CAD_REPORTE_OK',dia);
   evento_('','Reporte',ok?'OK':'ERROR',fecha+'; intento '+(n+1));
 }
-function enviarCorreo_(para,asunto,mensaje,cfg){
+function enviarCorreo_(para, asunto, mensaje, cfg) {
   try {
-    if(!correoValido_(para)||MailApp.getRemainingDailyQuota()<1)return false;
-    MailApp.sendEmail({to:String(para).trim(),subject:asunto,body:String(mensaje)+'\n\n'+cfg.nombre_consultorio+'\nCadencia · Proyecto académico',name:'Cadencia'});
+    if (!correoValido_(para) || MailApp.getRemainingDailyQuota() < 1) return false;
+    MailApp.sendEmail({
+      to: String(para).trim(),
+      subject: asunto,
+      body: formatoCorreoCadencia_(asunto, mensaje, cfg),
+      name: 'Cadencia'
+    });
     return true;
-  }catch(e){return false;}
+  } catch (e) { return false; }
 }
+
+function formatoCorreoCadencia_(asunto, mensaje, cfg) {
+  const separador = '━━━━━━━━━━━━━━━━━━━━━━━━';
+  const [tipo, referencia = ''] = String(asunto).split(' · ');
+  const original = String(mensaje);
+  const lineas = original.split('\n');
+  const secciones = [];
+  const titulos = {
+    'Solicitud Agendada': 'CITA AGENDADA',
+    'Solicitud En espera': 'SOLICITUD EN LISTA DE ESPERA',
+    'Solicitud Rechazada': 'SOLICITUD NO AGENDADA',
+    'Solicitud Con error': 'SOLICITUD POR CORREGIR',
+    'Confirma tu cita': 'RECORDATORIO DE TU CITA',
+    'Horario disponible': '¡HAY UN HORARIO DISPONIBLE!',
+    'Cita confirmada': 'ASISTENCIA CONFIRMADA',
+    'Cita cancelada': 'CITA CANCELADA',
+    'Plazo vencido': 'PLAZO DE RESPUESTA VENCIDO',
+    'Reporte de citas': 'REPORTE DIARIO DE CITAS'
+  };
+  const campo = etiqueta => {
+    const linea = lineas.find(l => l.startsWith(etiqueta + ': '));
+    return linea ? linea.slice(etiqueta.length + 2) : '';
+  };
+  const datos = (folio, fechaHora, estado) => {
+    const partes = fechaHora.match(/^(\d{2}\/\d{2}\/\d{4}) (\d{2}:\d{2})$/);
+    const filas = [];
+    if (folio) filas.push('Folio: ' + folio);
+    if (partes) {
+      const [d, m, a] = partes[1].split('/');
+      const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+      const mes = meses[Number(m) - 1];
+      filas.push('Fecha: ' + (mes ? Number(d) + ' de ' + mes + ' de ' + a : partes[1]));
+      filas.push('Hora: ' + partes[2] + ' h');
+    } else if (fechaHora) filas.push('Fecha y hora: ' + fechaHora);
+    if (estado) filas.push('Estado: ' + estado);
+    return filas.length ? 'DATOS DE LA CITA\n' + filas.join('\n') : '';
+  };
+
+  if (tipo.startsWith('Solicitud ') && titulos[tipo] && campo('Folio') && campo('Resultado')) {
+    const introducciones = {
+      'Solicitud Agendada': 'Tu solicitud fue registrada correctamente.',
+      'Solicitud En espera': 'El horario solicitado ya está ocupado. Tu solicitud quedó en la lista de espera.',
+      'Solicitud Rechazada': 'No fue posible agendar tu cita en el horario solicitado.',
+      'Solicitud Con error': 'No fue posible procesar tu solicitud. Revisa los datos antes de volver a enviarla.'
+    };
+    secciones.push(introducciones[tipo], datos(campo('Folio'), campo('Fecha y hora'), campo('Resultado')));
+    const resto = lineas.filter(l => !/^(Folio|Fecha y hora|Resultado): /.test(l)).join('\n').trim();
+    if (resto) secciones.push((tipo === 'Solicitud Rechazada' || tipo === 'Solicitud Con error' ? 'MOTIVO' : 'QUÉ SIGUE') + '\n' + resto);
+  } else if ((tipo === 'Confirma tu cita' || tipo === 'Horario disponible') && campo('Folio')) {
+    secciones.push(tipo === 'Confirma tu cita'
+      ? 'Tu consulta se acerca. Necesitamos que confirmes si asistirás.'
+      : 'Se liberó el horario que solicitaste. Puedes aceptar o rechazar la oferta.');
+    secciones.push(datos(campo('Folio'), campo('Fecha y hora'), ''));
+    // Conserva exactamente la duración y el enlace autorizado que genera el motor.
+    const resto = lineas.filter(l => !/^(Folio|Fecha y hora): /.test(l));
+    const enlace = resto.find(l => /^https:\/\//.test(l));
+    const instrucciones = resto.filter(l => l !== enlace).join('\n').trim();
+    if (instrucciones) secciones.push('PLAZO DE RESPUESTA\n' + instrucciones);
+    if (enlace) secciones.push('RESPONDE AQUÍ\nAbre el enlace y selecciona tu respuesta:\n\n' + enlace);
+  } else if (tipo === 'Cita confirmada' || tipo === 'Cita cancelada') {
+    const coincidencia = original.match(/^Tu cita (\S+) para (\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}) quedó (confirmada|cancelada)\.$/);
+    if (coincidencia) {
+      secciones.push(tipo === 'Cita confirmada' ? 'Recibimos tu confirmación. Gracias por confirmar tu asistencia.' : 'Recibimos tu respuesta. Tu cita ha sido cancelada.');
+      secciones.push(datos(coincidencia[1], coincidencia[2], coincidencia[3] === 'confirmada' ? 'Confirmada' : 'Cancelada'));
+    } else secciones.push(original);
+  } else if (tipo === 'Plazo vencido') {
+    secciones.push(original, datos(referencia, '', ''));
+  } else if (tipo === 'Reporte de citas') {
+    const bloques = original.split('\n\n');
+    if (bloques.length >= 3) {
+      secciones.push(bloques[0], 'RESUMEN POR ESTADO\n' + bloques[1], 'DETALLE DE LA AGENDA\n' + bloques.slice(2).join('\n\n'));
+    } else secciones.push(original);
+  } else {
+    // Cualquier aviso futuro no reconocido conserva su contenido original.
+    secciones.push(original);
+  }
+  return [
+    'CADENCIA\nConsultas que fluyen. Clínicas que crecen.',
+    separador + '\n' + (titulos[tipo] || tipo),
+    ...secciones.filter(Boolean),
+    separador + '\n' + cfg.nombre_consultorio + '\nNotificación automática · Proyecto académico'
+  ].join('\n\n');
+}
+
 
 // 7. Almacenamiento y bitácora sin credenciales ni datos de contacto.
 function citas_(){
