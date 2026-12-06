@@ -1,0 +1,21 @@
+# Credenciales y configuración privada
+.clasp.json
+.clasprc.json
+.clasprc*.json
+credentials.json
+client_secret*.json
+.env
+.env.*
+
+# Dependencias locales
+node_modules/
+
+# Archivos temporales
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+
+# Datos privados de pacientes
+datos_privados/
+respaldos/
