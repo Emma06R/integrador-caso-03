@@ -221,18 +221,11 @@ ocupan temporalmente su horario.
 - Los parámetros adicionales al caso son decisiones del equipo
   y se revisarán durante la validación.
 
+
 ## 10. Validación de requisitos
 
-Se conservan ocho requisitos funcionales y tres no funcionales,
-con identificadores, origen, prioridad y criterios verificables.
+Se establecieron ocho requisitos funcionales y tres no funcionales, con identificadores, origen, prioridad y criterios verificables.
 
-La restricción del caso se encuentra en RF2. El ciclo
-obligatorio de recordatorio, confirmación y lista de espera
-se encuentra en RF5, RF6 y RF7.
+La trazabilidad se documenta en [4-planos.md](4-planos.md), la implementación en [6-flujo.md](6-flujo.md) y los resultados de la validación experimental en [7-calidad.md](7-calidad.md).
 
-La trazabilidad con casos de uso, clases y pasos del flujo
-se completará en la Misión 4. Las pruebas y resultados
-se registrarán en la Misión 7.
-
-**Estado:** requisitos propuestos para validación del equipo;
-su cumplimiento todavía no se ha comprobado mediante pruebas.
+**Estado:** requisitos definidos, documentados y vinculados con la implementación y sus evidencias de calidad.
