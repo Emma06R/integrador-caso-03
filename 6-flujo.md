@@ -167,11 +167,14 @@ El diagrama representa una revisión de todos los registros elegibles; cada cicl
 
 ## 9. Evidencias
 
-- Código y manifiesto: [flujo/](flujo/).
+## 9. Evidencias
+
+- Código fuente y manifiesto: [flujo/](flujo/).
+- Versión final: [Cadencia V2.1](flujo/versiones.md).
 - Requisitos: [3-requisitos.md](3-requisitos.md).
 - Modelo de análisis: [4-planos.md](4-planos.md).
 - Herramientas: [5-herramientas.md](5-herramientas.md).
-- Pruebas y mediciones: `7-calidad.md` (pendiente de ejecución).
-- Video: pendiente de grabación e incorporación en el README.
+- Pruebas y mediciones: [7-calidad.md](7-calidad.md).
+- Video: [Demostración de Cadencia](https://youtu.be/Cg82hqvKNJo).
 
-**Estado:** diseño objetivo documentado; despliegue corregido y pruebas aún pendientes.
+**Estado:** automatización desplegada en la nube, código exportado y versionado en GitHub, con evidencias del funcionamiento del ciclo principal y resultados de calidad documentados.
