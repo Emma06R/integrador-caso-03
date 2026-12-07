@@ -131,4 +131,4 @@ Guía del proyecto integrador, pp. 12–16. Documentación oficial consultada el
 - [GitHub Actions: eventos programados](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 - [GitHub Actions: facturación](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
-**Estado:** selección y decisiones de diseño documentadas; versiones locales comprobadas; código V2 exportado y sincronizado con el repositorio (commit `ab67399`), con bitácora, credenciales privadas de confirmación, PropertiesService y hoja Notificaciones implementados. Las pruebas funcionales de la versión V2 todavía no se dan por aprobadas: su ejecución con evidencias corresponde a la Misión 6 y sus resultados y mediciones a la Misión 7.
+**Estado:** herramientas seleccionadas y justificadas, versiones verificadas y automatización Cadencia V2.1 implementada en la nube. El código fuente se encuentra sincronizado con GitHub en el commit `3ae5409`. Los resultados de la evaluación experimental se documentan en [7-calidad.md](7-calidad.md).
