@@ -4,7 +4,7 @@
 **Cliente ficticio:** Consultorio Dental Sonrisa Clara.  
 **Caso:** 03 · Automatización de citas odontológicas.  
 **Equipo:** José Ricardo Orozco Sauceda y Josué Emmanuel Ramírez Cruz.  
-**Versiones evaluadas:** V2 ([ab67399](https://github.com/Emma06R/integrador-caso-03/commit/ab67399bf10018dcbab5e597723bdf997405a8a6)) y V2.1 ([3ae5409](https://github.com/Emma06R/integrador-caso-03/commit/3ae5409f856a3bd7e89e1f9d24ec696d8213faad)). V2.1 modifica la presentación de los avisos en texto plano, no las reglas de asignación.  
+**Versiones evaluadas:** V2 ([ab67399](https://github.com/Emma06R/integrador-caso-03/commit/ab67399bf10018dcbab5e597723bdf997405a8a6)) y V2.1 ([3ae5409](https://github.com/Emma06R/integrador-caso-03/commit/3ae5409f856a3bd7e89e1f9d24ec696d8213faad)). V2.1 modifica la presentación de los avisos en texto plano, no las reglas de asignación. V2.2 ([d831bd5](https://github.com/Emma06R/integrador-caso-03/commit/d831bd5)) corrige los hallazgos de la revisión de código (sección 5) sin cambiar las reglas.  
 **Corte de evidencias:** 6 de diciembre de 2026, 20:09:29 (hora de Ciudad de México, último evento registrado al consultar las hojas).  
 **Documento:** informe final de calidad y resultados de la evaluación experimental del prototipo.
 
@@ -96,6 +96,28 @@ Estados de los 26 registros al consultar la agenda: 8 Agendada, 3 Confirmada, 3 
 
 CP19 se ingresó a las 00:00 y fue correctamente rechazada; CP19-R comprobó las 12:00. CP24 y CP25 ingresaron el 09/12 y quedaron en espera; CP04 cubre el domingo y CP25-R la fecha pasada. CP27 inicialmente cumplía 24 h de anticipación y fue agendada; CP27-R comprobó la restricción. No se presentan entradas distintas como aprobaciones de los escenarios originales.
 
+### Pruebas de regresión, recuperación y escenarios límite (V2.2)
+
+Cubren los escenarios que no se habían ensayado: fallos de correo, reintentos, respuesta vencida antes de liberar, liberación sin candidato, lote mixto, cambio de configuración e interrupción a la mitad del proceso. Ejecutan el código real de `flujo/Codigo.gs` en un entorno simulado de Apps Script, porque un fallo de Gmail o una interrupción no se pueden provocar con seguridad en la nube. Detalle, entorno y forma de repetirlas: [pruebas/resultados.md](pruebas/resultados.md).
+
+| Prueba | Requisito | Datos de entrada | Esperado | Obtenido | Pasa |
+|---|---|---|---|---|---|
+| P01 | RF01–RF03 | 12 solicitudes: tres al mismo horario, domingo, 14:00, 15:00, 07:00, 20:00, 09:30, con 23 h de anticipación, 13:00 y 16:00 | Una reserva y espera 1 y 2; siete rechazos; 12 avisos | Igual al esperado; una sola reserva activa a las 10:00 | Sí |
+| P02 | RNF02 | 5 solicitudes válidas y 5 con teléfono, correo, nombre, fecha u hora inválidos | 5 Agendada, 5 Con error y el flujo continúa | 5 Agendada y 5 Con error, cada una con su motivo | Sí |
+| P03 | RF05, RF06 | Cita a las 10:00 del día siguiente; revisiones a las 09:50 y 10:05; confirmación y confirmación repetida | Recordatorio solo dentro de las 24 h; plazo de 2 h; Confirmada; repetida ignorada | Agendada a las 09:50, Recordada a las 10:05, Confirmada; la repetida se ignoró | Sí |
+| P04 | RF06 | Credencial falsa; respuesta enviada a las 12:10 con vencimiento a las 12:05, antes de la revisión que libera | Ambas ignoradas; la cita sigue Recordada y después se libera | Ignoradas por credencial y por estar fuera de plazo; Liberada a las 12:15 | Sí |
+| P05 | RF07 | Tres pacientes al mismo horario; el primero no confirma, el segundo rechaza, el tercero acepta y el primero responde tarde | Oferta en orden, sin doble asignación | Liberada, Cancelada y Confirmada; una sola reserva activa en cada paso | Sí |
+| P06 | RF07 | Cita sin confirmar y sin nadie en espera | Liberada, sin ofertas ni errores | Liberada, 0 ofertas, 0 errores | Sí |
+| P07 | RF04 | Aviso de registro con un fallo de correo y con tres fallos seguidos | Reintento a los 15 min; Error final al tercer fallo | Pendiente → Enviado al segundo intento; Error final al tercero | Sí |
+| P08 | RF05 | Fallo de correo en el recordatorio | No inicia el plazo; reintento a los 15 min; plazo desde el envío real | Agendada con 1 intento; Recordada a los 15 min con vencimiento 2 h después del envío real | Sí |
+| P09 | RNF02 | Interrupción después de registrar y antes de guardar el avance | Al reintentar no se duplica la cita ni el aviso | 1 cita y 1 aviso | Sí |
+| P10 | RNF02 | Igual que P09, con el origen convertido en hora por Sheets (caso de O10 y O11) | Sin duplicado | V2.2: 1 cita. V2.1: 2 citas (la misma solicitud quedó Agendada y En espera) | Sí en V2.2; No en V2.1 |
+| P11 | RNF02 | Registro anterior con origen convertido; lectura repetida y `migrarOrigenes()` dos veces | Sin duplicado; origen convertido a texto; la segunda migración no cambia nada | 1 cita; `S406281885-F2`; 1 y 0 identificadores normalizados | Sí |
+| P12 | RNF03 | Cierre cambiado a las 19:00 y descanso configurado a 15:00–16:00 | 19:00 rechazada, 18:00 aceptada; 14:00 sigue rechazada | Igual al esperado | Sí |
+| P13 | RF08 | Revisiones a las 19:50, 20:05 y 20:20 | Un solo reporte, entre 20:00 y 20:15 | 0, 1 y 1 reportes | Sí |
+
+**Prueba en vivo de V2.2 (10/12/2026):** se pegó V2.2 en Apps Script, se ejecutó `migrarOrigenes()` una vez y se comprobó en la nube el ciclo de recordatorio y confirmación. Para no esperar 24 h, `horas_recordatorio` se subió de forma temporal a 48 y se regresó a 24 al terminar.
+
 ## 4. Evidencias temporales verificadas
 
 | Hora del 06/12/2026 | Folio de prueba | Evento | Resultado |
@@ -145,42 +167,52 @@ La evidencia se conserva en las hojas y buzones de prueba privados. Se evita pub
 
 ## 5. Revisión cruzada del código
 
-**Revisión reportada por Josué Emmanuel Ramírez Cruz:** recibió el código fuente V2.1 y comunicó a Ricardo que lo consideraba correcto, sin observaciones. No se dispone de una lista individual de comprobaciones o correcciones de esa revisión.  
-**Alcance de la revisión entre integrantes:** se cuenta con la valoración comunicada por Emmanuel; no existe evidencia de una revisión recíproca independiente de Ricardo al corte.
+Cada integrante revisa lo que hizo el otro, con la tabla de la guía. Lo que se encontró se corrigió y se anotó el commit.
 
-Como complemento, se consignan observaciones de una revisión técnica asistida del código y la configuración publicada. Esta revisión no sustituye la revisión entre integrantes solicitada en la guía.
+### 5.1 Revisión de Josué al código de José Ricardo (`Codigo.gs` V2.1)
 
-| Criterio | Resultado de la inspección | Ubicación | Commit de corrección |
+Revisión realizada el 10/12/2026, apoyada en una revisión técnica asistida del código y en las pruebas de [pruebas/](pruebas/resultados.md).
+
+| Revisión | Sí / No | Dónde (archivo y línea) | Commit de la corrección |
 |---|---|---|---|
-| Lógica repetida | Sí: existe una comprobación semejante de prefijos de fórmulas en dos funciones. Posible centralización con pruebas de regresión. | `Codigo.gs`, `cambiar_()` y `textoCelda_()` | Sin cambio aplicado |
-| Archivos o código innecesarios | No se identificaron archivos de interfaz ni dependencias externas innecesarias en los archivos revisados; no se certifica cobertura completa de código muerto. | `/flujo`, manifiesto | No aplica |
-| Versiones y ficha del stack | Coinciden las versiones locales documentadas y el manifiesto V8; V2.1 queda registrada en versiones.md. | `5-herramientas.md`, `flujo/versiones.md`, `appsscript.json` | No aplica |
-| HTML o interfaz propia | No en el código V2.1 revisado; los correos usan `body` de texto plano. | `enviarCorreo_()`, `formatoCorreoCadencia_()` | No aplica |
-| Contraseñas o secretos fijos | No se identificaron secretos explícitos en el código fuente revisado. `.gitignore` excluye archivos locales de autenticación. No es una auditoría completa del historial o de permisos. | `Codigo.gs`, `.gitignore` | No aplica |
+| Hay lógica repetida en dos o más lugares | Sí | `Codigo.gs` V2.1: la misma regla contra fórmulas en `cambiar_` (línea 410) y `textoCelda_` (línea 419); el mismo cierre de plazo en `revisarCitas_` (líneas 179 y 187); la consulta de lista de espera repetida en `procesarSolicitud_` (línea 130) | [d831bd5](https://github.com/Emma06R/integrador-caso-03/commit/d831bd5): `protegerTexto_`, `cerrarPlazo_` y uso de `espera_` |
+| Hay archivos o código que no se usan | No | Las 47 funciones de `Codigo.gs` se llaman desde otra función o se ejecutan a mano (`prepararEntorno`, `configurar`, `migrarOrigenes`); `/flujo` solo contiene código, manifiesto y registro de versiones | No aplica |
+| Las versiones del archivo coinciden con la ficha del stack | No, se corrigió | `5-herramientas.md` citaba el commit `ab67399` en dos lugares y `3ae5409` en otro; el manifiesto no estaba anexado | [b97c997](https://github.com/Emma06R/integrador-caso-03/commit/b97c997) |
+| Hay páginas web, HTML o archivos de interfaz que el proyecto no pide | No | Los correos se envían en texto plano (`body`) desde `enviarCorreo_`; no hay páginas ni archivos HTML | No aplica |
+| Hallazgo adicional: el origen de la solicitud se guarda en un formato que Sheets convierte en hora | Sí | `consumir_` (líneas 116–117) y `procesarSolicitud_` (línea 124): `406281885:10` se mostró como `406281885:10:00` en O10 y O11, y la comparación estricta fallaba | [d831bd5](https://github.com/Emma06R/integrador-caso-03/commit/d831bd5): origen `S<hoja>-F<fila>`, comparación normalizada y `migrarOrigenes()`; comprobado en P10 y P11 |
 
-### Hallazgo adicional de recuperación de entradas
+### 5.2 Revisión de José Ricardo al trabajo de Josué
 
-El código intenta reconocer una solicitud ya procesada comparando estrictamente `Origen solicitud` con `d.id`, que se construye como texto con el identificador de hoja y el número de fila. En la inspección de Citas, O10 y O11 contienen valores efectivos numéricos y se muestran como `406281885:10:00` y `406281885:11:00`, respectivamente. Por tanto, si falla la actualización del cursor después de registrar una solicitud, existe riesgo de que el mecanismo de reconocimiento no encuentre el registro previo. No se observó esa duplicación en las pruebas normales, ni se reprodujo una interrupción controlada. Se propone conservar el identificador inequívocamente como texto (por ejemplo, con prefijo no numérico), contemplar la migración de registros existentes y probar recuperación en un entorno aislado. No se aplicó un cambio al motor activo para este cierre.
+Revisa los commits de Josué: la portada (README), la actualización de `5-herramientas.md`, la corrección V2.2 de `Codigo.gs` y las pruebas de `pruebas/`. La llena José Ricardo desde su cuenta, con su propio commit.
 
-Además, Sheets y MailApp no ofrecen conjuntamente una transacción indivisible: un fallo después del envío y antes de guardar su resultado podría causar inconsistencias. No se afirma una garantía absoluta de envío exactamente una vez. Las cuotas y la puntualidad de activadores también son limitaciones de la plataforma.
+| Revisión | Sí / No | Dónde (archivo y línea) | Commit de la corrección |
+|---|---|---|---|
+| Hay lógica repetida en dos o más lugares | | | |
+| Hay archivos o código que no se usan | | | |
+| Las versiones del archivo coinciden con la ficha del stack | | | |
+| Hay páginas web, HTML o archivos de interfaz que el proyecto no pide | | | |
 
-## 6. Alcance de la validación experimental y consideraciones técnicas
+### Límites técnicos que no dependen del código
 
-La columna «Pasa el escenario» se refiere a la entrada y al resultado efectivamente observados, no a una certificación de todos los criterios del requisito. RF01, RF02 y RF03 se acreditan mediante sus escenarios definidos; RF08 mediante CP13. RF06 acredita tres aceptaciones en menos de dos minutos, rechazo válido y rechazo de credenciales inválidas, duplicadas y tardías tras liberación.
+Sheets y MailApp no ofrecen una transacción única: si la plataforma falla justo después de enviar un correo y antes de guardar su resultado, ese aviso podría repetirse. Las cuotas diarias de correo y la puntualidad de los activadores (ventana de hasta 15 minutos) también son límites de la plataforma.
 
-| Requisito | Alcance no cubierto por los ensayos de esta entrega |
+## 6. Alcance de la validación
+
+La columna «Pasa» se refiere a la entrada y al resultado efectivamente observados. Los escenarios que en la entrega del 7 de diciembre no estaban cubiertos ya tienen prueba:
+
+| Escenario pendiente en la entrega anterior | Cómo se cubre ahora |
 |---|---|
-| RF04 y RF05 | Fallo controlado de envío y reintentos; revisión individual del contenido de todos los avisos. |
-| RF06 | Respuesta vencida antes de la revisión que libera la cita, como escenario temporal aislado. |
-| RF07 (CP30) | Liberación sin candidato elegible o sin aceptación en un ensayo aislado. |
-| RNF01 | Verificación independiente de que todos los equipos estén apagados durante un evento temporal. |
-| RNF02 | Lote controlado de cinco solicitudes válidas con horarios libres y cinco inválidas, más fallo simulado de correo. |
-| RNF03 (CP32) | Ensayo del cambio de hora de cierre a las 19:00 y auditoría completa de historial y permisos. |
+| RF04 y RF05: fallo controlado de envío y reintentos | P07 y P08 |
+| RF06: respuesta vencida antes de la revisión que libera | P04 |
+| RF07 (CP30): liberación sin candidato elegible | P06 |
+| RNF02: lote de 5 solicitudes válidas y 5 inválidas, y fallo simulado de correo | P02, P07 y P08 |
+| RNF03 (CP32): cambio de la hora de cierre a las 19:00 | P12 |
+| Recuperación ante interrupciones y regresión de la corrección | P09, P10 y P11, con comparación contra V2.1 |
 
-Los resultados se circunscriben a las pruebas observadas. Las mejoras de recuperación y la centralización de la validación de texto descritas en la revisión técnica son recomendaciones, no cambios implementados.
+Quedan para la demostración en vivo: el flujo completo con los datos nuevos del docente y la verificación independiente de que las computadoras del equipo están apagadas (RNF01). La medición manual de la sección 1 debe repetirse con un segundo observador que cronometre.
 
 ## 7. Conclusión
 
 Cadencia demuestra el ciclo principal de automatización: registro de solicitudes, aplicación de restricciones, prioridad de espera, recordatorios, confirmaciones, liberación y reasignación de horarios, y reporte diario. La evidencia acumulada incluye 26 solicitudes con sus 26 avisos iniciales aceptados por MailApp en el primer intento, tres confirmaciones válidas procesadas en tres segundos cada una y el reporte diario recibido y conciliado.
 
-La comparación de cinco registros evidencia una reducción del tiempo del 95.74%, una disminución de registros no conformes de 60% a 0% y la eliminación de la reserva duplicada observada en la muestra, con las limitaciones metodológicas indicadas. Cadencia constituye un prototipo funcional de automatización en la nube, con código exportado y video de demostración; no se declara una validación exhaustiva ni disponibilidad para producción clínica real.
+La comparación de cinco registros evidencia una reducción del tiempo del 95.74%, una disminución de registros no conformes de 60% a 0% y la eliminación de la reserva duplicada observada en la muestra, con las limitaciones metodológicas indicadas. Con V2.2 se corrigieron los hallazgos de la revisión de código y se agregaron 13 pruebas de regresión y recuperación. Cadencia constituye un prototipo funcional de automatización en la nube, con código sincronizado con GitHub y video de demostración; no se declara una validación exhaustiva ni disponibilidad para producción clínica real.
