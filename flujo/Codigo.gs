@@ -1,5 +1,7 @@
-/** CADENCIA V2 — Sonrisa Clara (prototipo con datos ficticios).
+/** CADENCIA V2.2 — Sonrisa Clara (prototipo con datos ficticios).
  * Instalación: prepararEntorno() y después configurar(), una sola cuenta.
+ * Actualización desde V2.1: pegar este código y ejecutar migrarOrigenes() una sola vez.
+ * V2.2: identificador de origen como texto (S<hoja>-F<fila>) y lógica repetida centralizada.
  * Las filas de V1 se conservan; V2 solo procesa respuestas posteriores a la preparación.
  * No ordenar, borrar ni insertar filas en las hojas de respuestas durante las pruebas.
  */
@@ -15,7 +17,7 @@ const OCUPAN = ['Agendada','Recordada','Confirmada','Ofrecida'];
 const MAX_INTENTOS = 3;
 const LOTE = 25;
 
-// 1. Preparación e instalación (RF1, RNF1, RNF3)
+// 1. Preparación e instalación (RF01, RNF01, RNF03)
 // Ejecutar SOLO si los registros V1 son ficticios, respaldados y no se usarán más.
 function prepararEntorno() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -113,21 +115,23 @@ function consumir_(h, llave, procesar) {
     const fila=cursor+i+1;
     if (!v[i][0]) {p.setProperty(llave,String(fila));continue;}
     const obtener=k=>v[i][enc.indexOf(k)], mostrar=k=>d[i][enc.indexOf(k)];
-    try { procesar({id:h.getSheetId()+':'+fila, recibida:v[i][0], obtener, mostrar}); SpreadsheetApp.flush(); p.setProperty(llave,String(fila)); }
-    catch(e) { evento_('', 'Procesar entrada', 'ERROR', 'Origen '+h.getSheetId()+':'+fila+'; se reintentará.'); return false; }
+    const id=origenId_(h.getSheetId(),fila);
+    try { procesar({id, recibida:v[i][0], obtener, mostrar}); SpreadsheetApp.flush(); p.setProperty(llave,String(fila)); }
+    catch(e) { evento_('', 'Procesar entrada', 'ERROR', 'Origen '+id+'; se reintentará.'); return false; }
   }
   return Number(p.getProperty(llave))>=h.getLastRow();
 }
 
-// 3. Solicitud y disponibilidad (RF1–RF4, RNF2)
+// 3. Solicitud y disponibilidad (RF01–RF04, RNF02)
 function procesarSolicitud_(d,cfg) {
-  const anterior=citas_().find(r=>r['Origen solicitud']===d.id);
+  // Recuperación: si la fila ya se registró antes de una interrupción, no se duplica.
+  const anterior=citas_().find(r=>r.origen===d.id);
   if(anterior){ encolarRegistro_(anterior); return; }
   const s={nombre:limpiar_(d.obtener('NOMBRE COMPLETO')), correo:limpiar_(d.obtener('CORREO ELECTRONICO')), telefono:limpiar_(d.mostrar('TELEFONO')), motivo:limpiar_(d.obtener('MOTIVO DE LA CONSULTA')), fecha:d.obtener('FECHA DE LA CITA'), hora:d.mostrar('HORA DE LA CITA')};
   const inicio=juntarFechaHora_(s.fecha,s.hora), ahora=new Date();
   let nota=revisarDatos_(s,inicio,ahora), estado='Con error';
   if(!nota){ nota=revisarRestriccion_(inicio,cfg,d.recibida); estado=nota?'Rechazada':'Agendada'; }
-  if(!nota && (horarioOcupado_(inicio)||citas_().some(r=>r.Estado==='En espera'&&mismo_(r.inicio,inicio)))) estado='En espera';
+  if(!nota && (horarioOcupado_(inicio)||espera_(inicio).length)) estado='En espera';
   const existentes=new Set(citas_().map(r=>r.Folio));
   let folio; do { folio='C2-'+Utilities.getUuid().slice(0,12).toUpperCase(); } while(existentes.has(folio));
   const h=libro_().getSheetByName('Citas');
@@ -169,14 +173,14 @@ function horarioOcupado_(inicio){return citas_().some(r=>OCUPAN.includes(r.Estad
 function espera_(inicio){return citas_().filter(r=>r.Estado==='En espera'&&mismo_(r.inicio,inicio)).sort((a,b)=>a.Recibida-b.Recibida||a.fila-b.fila);}
 function actualizarLugares_(inicio){espera_(inicio).forEach((r,i)=>{if(Number(r['Lugar en espera'])!==i+1)cambiar_(r,{'Lugar en espera':i+1});});}
 
-// 4. Recordatorios, vencimientos, lista de espera (RF5 y RF7)
+// 4. Recordatorios, vencimientos, lista de espera (RF05 y RF07)
 function revisarCitas_(cfg) {
   const ahora=new Date();
   citas_().forEach(r=>{
     try {
       if(!r.inicio)return;
       if(r.inicio<=ahora){
-        if(['Ofrecida','En espera','Recordada'].includes(r.Estado)){cambiar_(r,{Estado:r.Estado==='Recordada'?'Liberada':'Sin respuesta','Hash credencial':'','Vence':'','Lugar en espera':'',Notas:'Hora de consulta alcanzada.'});evento_(r.Folio,'Cierre','OK','Hora alcanzada');}
+        if(['Ofrecida','En espera','Recordada'].includes(r.Estado)){cerrarPlazo_(r,'Hora de consulta alcanzada.');evento_(r.Folio,'Cierre','OK','Hora alcanzada');}
         else if(r.Estado==='Agendada'&&r['Intentos acción']>0&&!String(r.Notas).includes('Hora alcanzada')){cambiar_(r,{Notas:'Hora alcanzada sin recordatorio satisfactorio.'});evento_(r.Folio,'Recordatorio','INCIDENCIA','Cita conservada; no se cancela por fallo de correo.');}
         return;
       }
@@ -184,13 +188,15 @@ function revisarCitas_(cfg) {
         if(r.inicio-ahora>cfg.horas_para_confirmar*HORA) enviarAutorizacion_(r,cfg,'Recordada');
         else if(!String(r.Notas).includes('Plazo insuficiente')){cambiar_(r,{Notas:'Plazo insuficiente para recordatorio.'});evento_(r.Folio,'Recordatorio','INCIDENCIA','No cabe el plazo antes de la cita.');}
       } else if(['Recordada','Ofrecida'].includes(r.Estado)&&fechaValida_(r.Vence)&&ahora>=r.Vence){
-        cambiar_(r,{Estado:r.Estado==='Recordada'?'Liberada':'Sin respuesta','Hash credencial':'','Vence':'','Lugar en espera':'',Notas:'Plazo vencido sin respuesta.'});
+        cerrarPlazo_(r,'Plazo vencido sin respuesta.');
         evento_(r.Folio,'Vencimiento','OK','Horario liberado');
         encolar_(r,'vencimiento','Plazo vencido','Terminó el plazo de respuesta de tu cita u oferta '+r.Folio+'.');
       }
     }catch(e){evento_(r.Folio,'Revisión cita','ERROR','Operación pendiente de revisión.');}
   });
 }
+// Una sola regla para cerrar un plazo: Recordada pasa a Liberada; Ofrecida o En espera, a Sin respuesta.
+function cerrarPlazo_(r,nota){cambiar_(r,{Estado:r.Estado==='Recordada'?'Liberada':'Sin respuesta','Hash credencial':'','Vence':'','Lugar en espera':'',Notas:nota});}
 function gestionarEspera_(cfg,temporal) {
   const horarios=new Map();citas_().filter(r=>r.Estado==='En espera'&&r.inicio).forEach(r=>horarios.set(r.inicio.getTime(),r.inicio));
   horarios.forEach(inicio=>{
@@ -227,7 +233,7 @@ function enviarAutorizacion_(r,cfg,nuevoEstado) {
   cambiar_(r,cambios);evento_(r.Folio,nuevoEstado,'OK','Correo aceptado por MailApp; plazo iniciado.');return true;
 }
 
-// 5. Respuestas autorizadas (RF6)
+// 5. Respuestas autorizadas (RF06)
 function procesarConfirmacion_(d) {
   const folio=limpiar_(d.obtener('FOLIO')).toUpperCase();
   const token=limpiar_(d.obtener('CREDENCIAL DE CONFIRMACION'));
@@ -263,7 +269,7 @@ function enlaceConfirmar_(folio,token,cfg){
   return f.createResponse().withItemResponse(c.folio.createResponse(folio)).withItemResponse(c.token.createResponse(token)).toPrefilledUrl();
 }
 
-// 6. Avisos persistentes y reporte diario (RF4, RF8, RNF2)
+// 6. Avisos persistentes y reporte diario (RF04, RF08, RNF02)
 function encolar_(r,clave,tipo,mensaje){
   const h=libro_().getSheetByName('Notificaciones'), id=r.Folio+':'+clave;
   if(h.getLastRow()>1&&h.getRange(2,1,h.getLastRow()-1,1).getValues().some(v=>v[0]===id))return;
@@ -401,13 +407,35 @@ function formatoCorreoCadencia_(asunto, mensaje, cfg) {
 function citas_(){
   const h=libro_().getSheetByName('Citas');if(h.getLastRow()<2)return [];
   const rango=h.getRange(2,1,h.getLastRow()-1,COL.length), v=rango.getValues(), d=rango.getDisplayValues();
-  return v.map((a,i)=>{const r={hoja:h,fila:i+2};COL.forEach((k,j)=>r[k]=a[j]);r.inicio=juntarFechaHora_(a[6],d[i][7]);return r;}).filter(r=>r['Origen solicitud']);
+  return v.map((a,i)=>{const r={hoja:h,fila:i+2};COL.forEach((k,j)=>r[k]=a[j]);r.inicio=juntarFechaHora_(a[6],d[i][7]);r.origen=normalizarOrigen_(a[14],d[i][14]);return r;}).filter(r=>r['Origen solicitud']);
 }
 function cambiar_(r,cambios){
   // Escribe la fila en una sola operación; reduce estados intermedios.
   const rango=r.hoja.getRange(r.fila,1,1,COL.length), v=rango.getValues()[0];
   Object.entries(cambios).forEach(([k,val])=>{const i=COL.indexOf(k);if(i<0)throw new Error('Columna desconocida');v[i]=val;});
-  rango.setValues([v.map(x=>typeof x==='string'&&/^[=+\-@]/.test(x)?"'"+x:x)]);
+  rango.setValues([v.map(x=>typeof x==='string'?protegerTexto_(x):x)]);
+}
+// Identificador de origen: hoja y fila de la respuesta, con letras para que Sheets no lo convierta en hora o número.
+function origenId_(hoja,fila){return 'S'+hoja+'-F'+fila;}
+// Acepta el formato nuevo y el anterior (406281885:10), incluso si Sheets lo mostró como duración (406281885:10:00).
+function normalizarOrigen_(valor,mostrado){
+  const s=limpiar_(valor);
+  if(/^S\d+-F\d+$/.test(s))return s;
+  const m=(typeof valor==='string'?s:limpiar_(mostrado)).match(/^(\d+):(\d+)(?::00)?$/);
+  return m?origenId_(m[1],Number(m[2])):s;
+}
+// Ejecutar UNA vez a mano después de pegar V2.2: convierte los orígenes anteriores al formato de texto nuevo.
+function migrarOrigenes(){
+  const lock=LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const h=libro_().getSheetByName('Citas'); if(h.getLastRow()<2){console.log('No hay citas que migrar.');return;}
+    const col=COL.indexOf('Origen solicitud')+1, rango=h.getRange(2,col,h.getLastRow()-1,1), v=rango.getValues(), d=rango.getDisplayValues();
+    let n=0;
+    // Solo se reescriben las celdas que cambian; las vacías (V1) y las ya migradas no se tocan.
+    v.forEach((x,i)=>{if(x[0]==='')return;const o=normalizarOrigen_(x[0],d[i][0]);if(/^S\d+-F\d+$/.test(o)&&o!==x[0]){h.getRange(i+2,col).setNumberFormat('@').setValue(o);n++;}});
+    evento_('','Migración de orígenes','OK',n+' identificadores normalizados.');
+    console.log(n+' identificadores normalizados.');
+  } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
 }
 function evento_(folio,accion,resultado,detalle){libro_().getSheetByName('Bitácora').appendRow([new Date(),folio,accion,resultado,detalle]);}
 
@@ -416,7 +444,9 @@ function fmt_(d,patron){return Utilities.formatDate(d,TZ,patron);}
 function fechaValida_(d){return d instanceof Date&&!isNaN(d.getTime());}
 function normalizar_(v){return String(v??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase();}
 function limpiar_(v){return String(v??'').trim();}
-function textoCelda_(v){const s=limpiar_(v);return /^[=+\-@]/.test(s)?"'"+s:s;}
+function textoCelda_(v){return protegerTexto_(limpiar_(v));}
+// Única regla contra fórmulas: un texto que empieza con = + - @ se guarda como texto, no como fórmula.
+function protegerTexto_(s){return /^[=+\-@]/.test(s)?"'"+s:s;}
 function correoValido_(v){return /^[^@\s,;]+@[^@\s,;]+\.[a-z]{2,}$/i.test(limpiar_(v));}
 function mismo_(a,b){return fechaValida_(a)&&fechaValida_(b)&&a.getTime()===b.getTime();}
 function puedeReintentar_(ultimo){return !fechaValida_(ultimo)||new Date()-ultimo>=15*60000;}
