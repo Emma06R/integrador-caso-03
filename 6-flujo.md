@@ -147,14 +147,14 @@ El diagrama representa una revisión de todos los registros elegibles; cada cicl
 
 | Paso | Caso de uso | Requisitos | Funciones actuales o responsabilidades por adaptar |
 |---|---|---|---|
-| P1 Recibir | CU01 | RF1, RNF1, RNF2 | `alEnviarFormulario`, identificación de origen |
-| P2 Validar | CU02, CU09 | RF2, RNF2, RNF3 | `revisarDatos_`, `revisarRestriccion_`, `leerConfig_` |
-| P3 Disponibilidad | CU03 | RF1, RF3 | `procesarSolicitud_`, `horarioOcupado_`, `buscarCitas_` |
-| P4 Notificar | CU04, CU10 | RF4, RNF2 | `avisar_`, `enviarCorreo_`, registro y reintentos |
-| P5 Recordatorio | CU05 | RF5, RNF1 | `revisarPlazos`, `enlaceConfirmar_` |
-| P6 Respuesta | CU06 | RF6, RNF3 | `procesarConfirmacion_`, validación de credencial y plazo |
-| P7 Vencimientos | CU07, CU10 | RF7, RNF1, RNF2 | `revisarPlazos`, `ofrecerHorario_` |
-| P8 Reporte | CU08 | RF8, RNF1 | `reporteDiario`, control de fecha de envío |
+| P1 Recibir | CU01 | RF01, RNF01, RNF02 | `alEnviarFormulario`, identificación de origen |
+| P2 Validar | CU02, CU09 | RF02, RNF02, RNF03 | `revisarDatos_`, `revisarRestriccion_`, `leerConfig_` |
+| P3 Disponibilidad | CU03 | RF01, RF03 | `procesarSolicitud_`, `horarioOcupado_`, `buscarCitas_` |
+| P4 Notificar | CU04, CU10 | RF04, RNF02 | `avisar_`, `enviarCorreo_`, registro y reintentos |
+| P5 Recordatorio | CU05 | RF05, RNF01 | `revisarPlazos`, `enlaceConfirmar_` |
+| P6 Respuesta | CU06 | RF06, RNF03 | `procesarConfirmacion_`, validación de credencial y plazo |
+| P7 Vencimientos | CU07, CU10 | RF07, RNF01, RNF02 | `revisarPlazos`, `ofrecerHorario_` |
+| P8 Reporte | CU08 | RF08, RNF01 | `reporteDiario`, control de fecha de envío |
 
 ## 8. Instalación y validación previstas
 

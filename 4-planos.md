@@ -221,17 +221,17 @@ La columna «Paso del flujo» utiliza los procesos P1–P8 definidos en la Misi�
 
 | Requisito | Caso de uso | Clase o clases | Paso del flujo |
 |---|---|---|---|
-| RF1 | CU01 Registrar solicitud | Solicitud, Cita, Agenda, MotorCadencia | P1 Recibir; P3 registrar con folio y estado. |
-| RF2 | CU02 Validar datos y horarios | Solicitud, Configuracion, MotorCadencia, Notificador | P2 validar restricciones; P4 notificar rechazo. |
-| RF3 | CU03 Gestionar disponibilidad y espera | Agenda, Cita, MotorCadencia | P3 consultar reservas y registrar por orden de llegada. |
-| RF4 | CU04 Notificar resultado | Notificador, Cita, Bitacora | P4 enviar y registrar resultado. |
-| RF5 | CU05 Enviar recordatorio | MotorCadencia, Configuracion, Agenda, Cita, Notificador, Bitacora | P5 detectar recordatorio, emitir enlace y establecer vencimiento. |
-| RF6 | CU06 Procesar confirmacion u oferta | Respuesta, Cita, Agenda, MotorCadencia, Bitacora | P6 comprobar autorización, recepción, estado y decisión. |
-| RF7 | CU07 Liberar y ofrecer horario | MotorCadencia, Respuesta, Agenda, Cita, Configuracion, Notificador, Bitacora | P6 rechazo válido; P7 vencimiento, liberación y oferta al siguiente. |
-| RF8 | CU08 Generar reporte diario | Reporte, Agenda, Configuracion, Notificador, MotorCadencia, Bitacora | P8 calcular y enviar resumen diario. |
-| RNF1 | CU01, CU05, CU07, CU08 | MotorCadencia, Agenda | P1–P8 ejecución por eventos en la nube. |
-| RNF2 | CU02, CU04, CU10 | Solicitud, MotorCadencia, Notificador, Bitacora | P1–P8 validación, manejo de fallos y reintentos. |
-| RNF3 | CU09, CU02, CU06, CU10 | Configuracion, Cita, Respuesta, MotorCadencia, Bitacora | Configuración inicial; P2 y P5–P8 uso de parámetros; P6 autorización; protección de datos en todo el flujo. |
+| RF01 | CU01 Registrar solicitud | Solicitud, Cita, Agenda, MotorCadencia | P1 Recibir; P3 registrar con folio y estado. |
+| RF02 | CU02 Validar datos y horarios | Solicitud, Configuracion, MotorCadencia, Notificador | P2 validar restricciones; P4 notificar rechazo. |
+| RF03 | CU03 Gestionar disponibilidad y espera | Agenda, Cita, MotorCadencia | P3 consultar reservas y registrar por orden de llegada. |
+| RF04 | CU04 Notificar resultado | Notificador, Cita, Bitacora | P4 enviar y registrar resultado. |
+| RF05 | CU05 Enviar recordatorio | MotorCadencia, Configuracion, Agenda, Cita, Notificador, Bitacora | P5 detectar recordatorio, emitir enlace y establecer vencimiento. |
+| RF06 | CU06 Procesar confirmacion u oferta | Respuesta, Cita, Agenda, MotorCadencia, Bitacora | P6 comprobar autorización, recepción, estado y decisión. |
+| RF07 | CU07 Liberar y ofrecer horario | MotorCadencia, Respuesta, Agenda, Cita, Configuracion, Notificador, Bitacora | P6 rechazo válido; P7 vencimiento, liberación y oferta al siguiente. |
+| RF08 | CU08 Generar reporte diario | Reporte, Agenda, Configuracion, Notificador, MotorCadencia, Bitacora | P8 calcular y enviar resumen diario. |
+| RNF01 | CU01, CU05, CU07, CU08 | MotorCadencia, Agenda | P1–P8 ejecución por eventos en la nube. |
+| RNF02 | CU02, CU04, CU10 | Solicitud, MotorCadencia, Notificador, Bitacora | P1–P8 validación, manejo de fallos y reintentos. |
+| RNF03 | CU09, CU02, CU06, CU10 | Configuracion, Cita, Respuesta, MotorCadencia, Bitacora | Configuración inicial; P2 y P5–P8 uso de parámetros; P6 autorización; protección de datos en todo el flujo. |
 
 **Verificación documental:** 11 de 11 requisitos asociados a casos de uso y pasos del flujo; 9 de 9 clases asociadas al menos a un requisito. La cobertura documental no significa que las pruebas de funcionamiento hayan sido aprobadas.
 

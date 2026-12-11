@@ -28,12 +28,12 @@ La comparación manual se realizó el 06/12/2026 con los cinco escenarios CP01�
 
 | Evidencia | Hallazgo | Consecuencia | Relación |
 |---|---|---|---|
-| M-002, hoja manual | Segunda reserva activa del 07/12 a las 10:00; falta espera 1. | Doble reserva. | RF3 |
-| M-003, hoja manual | Estado «Pendiente» ajeno al catálogo; espera 2 sin espera 1. | Inconsistencia de la cola. | RF3 |
-| M-004, hoja y correo | Se aceptó una cita en domingo. | Incumplimiento de restricción obligatoria. | RF2 |
-| M-001, correo redactado | No aparece folio; falta tilde en «día». | Menor trazabilidad y detalle de redacción. | RF4 |
-| M-004, correo redactado | Sin folio; aceptación incorrecta; «En una horas» en lugar de explicar el recordatorio de 24 h; faltan tildes. | Aviso contradictorio con las reglas. | RF2, RF4, RF5 |
-| M-005, correo redactado | Rechazo correcto; «ha sido rechaza», «porfavor de solicitar», «15:00pm» y falta de tilde en «día». | Redacción y formato imprecisos. | RF4 |
+| M-002, hoja manual | Segunda reserva activa del 07/12 a las 10:00; falta espera 1. | Doble reserva. | RF03 |
+| M-003, hoja manual | Estado «Pendiente» ajeno al catálogo; espera 2 sin espera 1. | Inconsistencia de la cola. | RF03 |
+| M-004, hoja y correo | Se aceptó una cita en domingo. | Incumplimiento de restricción obligatoria. | RF02 |
+| M-001, correo redactado | No aparece folio; falta tilde en «día». | Menor trazabilidad y detalle de redacción. | RF04 |
+| M-004, correo redactado | Sin folio; aceptación incorrecta; «En una horas» en lugar de explicar el recordatorio de 24 h; faltan tildes. | Aviso contradictorio con las reglas. | RF02, RF04, RF05 |
+| M-005, correo redactado | Rechazo correcto; «ha sido rechaza», «porfavor de solicitar», «15:00pm» y falta de tilde en «día». | Redacción y formato imprecisos. | RF04 |
 
 Se identifican dos decisiones incorrectas, un estado inconsistente y una reserva activa duplicada adicional: tres de cinco registros no conformes. No se cuentan los errores de redacción como registros adicionales. Los tres correos manuales visibles tienen hallazgos, pero no se extrapolan a los otros dos. Las capturas de redacción registran tiempos intermedios de 02:45, 03:16 y 04:06 para M-001, M-004 y M-005; se utilizan los tiempos finales de Sheets. No se afirma que todos los correos automáticos estén libres de errores de redacción.
 
@@ -71,28 +71,28 @@ Estados de los 26 registros al consultar la agenda: 8 Agendada, 3 Confirmada, 3 
 
 | Prueba | Requisito | Entrada | Esperado en el escenario | Obtenido | Pasa el escenario |
 |---|---|---|---|---|---|
-| CP01–CP03, CP14–CP18, CP20, CP19-R | RF1 | Diez solicitudes válidas | Folio único, registro y estado en menos de 120 s | Diez registros en 5, 5, 5, 5, 5, 4, 4, 4, 5 y 5 s | Sí |
-| CP04 | RF2 | Domingo 13/12, 10:00 | Rechazada | Rechazada por día no laborable | Sí |
-| CP05, CP21 | RF2 | 15:00 y 14:00 | Rechazadas | Rechazadas por descanso | Sí |
-| CP22, CP23 | RF2 | 07:00 y 20:00 | Rechazadas | Fuera de atención | Sí |
-| CP06 | RF2 | 09:30 | Rechazada | Hora no cerrada | Sí |
-| CP20, CP14 | RF2 | 13:00 y 16:00 libres | Agendadas | Agendadas | Sí |
-| CP27-R | RF2 | 06/12 10:19:44; cita 07/12 09:00 | Rechazada por anticipación insuficiente | Rechazada; 22 h 40 min 16 s de anticipación | Sí |
-| CP01–CP03 | RF3 | Tres solicitudes para 07/12 10:00 | Una reserva y espera 1 y 2 | Agendada; En espera 1 y En espera 2 | Sí |
-| CP01, CP31 y avisos acumulados | RF4 | Solicitudes de prueba | Aviso con datos y registro de envío | 26 avisos iniciales OK; recepción y contenido de casos seleccionados comprobados | Sí, para los envíos y contenidos comprobados |
-| CP07, CP27, CP14 | RF5 | Citas del 07/12 a las 10:00, 08:00 y 16:00 | Recordatorio 24 h antes, ventana objetivo de 15 min; plazo de 2 h | 06/12 10:09:27, 08:09:27 y 16:09:28, respectivamente | Sí, para los recordatorios exitosos |
-| CP08-A | RF6 | Confirmación de cita 07/12 08:00 | Aceptar en menos de 120 s | 10:08:01 → 10:08:04, 3 s | Sí |
-| CP08-B / CP12-B | RF6 | Aceptación de oferta del tercer paciente | Confirmar en menos de 120 s | 12:33:18 → 12:33:21, 3 s | Sí |
-| CP08-C | RF6 | Confirmación de cita 07/12 16:00 | Confirmar en menos de 120 s | 16:17:42 → 16:17:45, 3 s | Sí |
-| CP09 | RF6 | Credencial incorrecta | Ignorar sin alterar cita | 10:39:04, IGNORADA: credencial inválida | Sí |
-| CP29 | RF6 | Confirmación repetida | Ignorar | 11:47:12, IGNORADA; cita permaneció Confirmada | Sí |
-| CP28 | RF6 | Respuesta tardía tras liberación | Ignorar sin recuperar horario | 12:35:49, IGNORADA por estado no autorizado o respuesta repetida; estados conservados | Sí para este escenario; no aísla el control temporal previo a liberar |
-| CP10/11 | RF7 | Cita 07/12 10:00 no confirmada, dos en espera | Liberar y ofrecer al primero | Vencimiento 12:09:27; liberación 12:24:24; oferta 12:24:28 | Sí |
-| CP12-A/B | RF7/RF6 | Rechazo de primera oferta y aceptación de segunda | Ofrecer al siguiente y confirmar | Segundo paciente Cancelada 12:31:30; tercero Ofrecida 12:31:34 y Confirmada 12:33:21 | Sí |
-| CP13 | RF8 | Reporte del 07/12, enviado 06/12 | Uno, 20:00–20:15, consistente con agenda | 20:09:29, primer intento; 8 registros coincidentes y correo recibido | Sí |
-| CP31 | RNF1 | Equipo local apagado, solicitud desde otro dispositivo | Procesar la solicitud en la nube | Solicitud 11:55:19, registro 11:55:25 y aviso 11:55:29; equipo local apagado según reporte del participante. Eventos temporales también registrados. | Sí, según evidencia y reporte del participante |
-| CP26, CP25-R y solicitudes válidas | RNF2 | Teléfono inválido, fecha pasada y casos válidos | Registrar errores y continuar | Dos Con error con motivos; otras solicitudes procesadas | Sí, para los datos inválidos observados |
-| Inspección de configuración | RNF3 | Hoja Configuración, código y exclusiones de Git | Separar parámetros operativos y excluir archivos privados | Configuración leída por el motor y exclusiones declaradas en .gitignore | Conforme en la inspección de los elementos indicados |
+| CP01–CP03, CP14–CP18, CP20, CP19-R | RF01 | Diez solicitudes válidas | Folio único, registro y estado en menos de 120 s | Diez registros en 5, 5, 5, 5, 5, 4, 4, 4, 5 y 5 s | Sí |
+| CP04 | RF02 | Domingo 13/12, 10:00 | Rechazada | Rechazada por día no laborable | Sí |
+| CP05, CP21 | RF02 | 15:00 y 14:00 | Rechazadas | Rechazadas por descanso | Sí |
+| CP22, CP23 | RF02 | 07:00 y 20:00 | Rechazadas | Fuera de atención | Sí |
+| CP06 | RF02 | 09:30 | Rechazada | Hora no cerrada | Sí |
+| CP20, CP14 | RF02 | 13:00 y 16:00 libres | Agendadas | Agendadas | Sí |
+| CP27-R | RF02 | 06/12 10:19:44; cita 07/12 09:00 | Rechazada por anticipación insuficiente | Rechazada; 22 h 40 min 16 s de anticipación | Sí |
+| CP01–CP03 | RF03 | Tres solicitudes para 07/12 10:00 | Una reserva y espera 1 y 2 | Agendada; En espera 1 y En espera 2 | Sí |
+| CP01, CP31 y avisos acumulados | RF04 | Solicitudes de prueba | Aviso con datos y registro de envío | 26 avisos iniciales OK; recepción y contenido de casos seleccionados comprobados | Sí, para los envíos y contenidos comprobados |
+| CP07, CP27, CP14 | RF05 | Citas del 07/12 a las 10:00, 08:00 y 16:00 | Recordatorio 24 h antes, ventana objetivo de 15 min; plazo de 2 h | 06/12 10:09:27, 08:09:27 y 16:09:28, respectivamente | Sí, para los recordatorios exitosos |
+| CP08-A | RF06 | Confirmación de cita 07/12 08:00 | Aceptar en menos de 120 s | 10:08:01 → 10:08:04, 3 s | Sí |
+| CP08-B / CP12-B | RF06 | Aceptación de oferta del tercer paciente | Confirmar en menos de 120 s | 12:33:18 → 12:33:21, 3 s | Sí |
+| CP08-C | RF06 | Confirmación de cita 07/12 16:00 | Confirmar en menos de 120 s | 16:17:42 → 16:17:45, 3 s | Sí |
+| CP09 | RF06 | Credencial incorrecta | Ignorar sin alterar cita | 10:39:04, IGNORADA: credencial inválida | Sí |
+| CP29 | RF06 | Confirmación repetida | Ignorar | 11:47:12, IGNORADA; cita permaneció Confirmada | Sí |
+| CP28 | RF06 | Respuesta tardía tras liberación | Ignorar sin recuperar horario | 12:35:49, IGNORADA por estado no autorizado o respuesta repetida; estados conservados | Sí para este escenario; no aísla el control temporal previo a liberar |
+| CP10/11 | RF07 | Cita 07/12 10:00 no confirmada, dos en espera | Liberar y ofrecer al primero | Vencimiento 12:09:27; liberación 12:24:24; oferta 12:24:28 | Sí |
+| CP12-A/B | RF07/RF06 | Rechazo de primera oferta y aceptación de segunda | Ofrecer al siguiente y confirmar | Segundo paciente Cancelada 12:31:30; tercero Ofrecida 12:31:34 y Confirmada 12:33:21 | Sí |
+| CP13 | RF08 | Reporte del 07/12, enviado 06/12 | Uno, 20:00–20:15, consistente con agenda | 20:09:29, primer intento; 8 registros coincidentes y correo recibido | Sí |
+| CP31 | RNF01 | Equipo local apagado, solicitud desde otro dispositivo | Procesar la solicitud en la nube | Solicitud 11:55:19, registro 11:55:25 y aviso 11:55:29; equipo local apagado según reporte del participante. Eventos temporales también registrados. | Sí, según evidencia y reporte del participante |
+| CP26, CP25-R y solicitudes válidas | RNF02 | Teléfono inválido, fecha pasada y casos válidos | Registrar errores y continuar | Dos Con error con motivos; otras solicitudes procesadas | Sí, para los datos inválidos observados |
+| Inspección de configuración | RNF03 | Hoja Configuración, código y exclusiones de Git | Separar parámetros operativos y excluir archivos privados | Configuración leída por el motor y exclusiones declaradas en .gitignore | Conforme en la inspección de los elementos indicados |
 
 CP19 se ingresó a las 00:00 y fue correctamente rechazada; CP19-R comprobó las 12:00. CP24 y CP25 ingresaron el 09/12 y quedaron en espera; CP04 cubre el domingo y CP25-R la fecha pasada. CP27 inicialmente cumplía 24 h de anticipación y fue agendada; CP27-R comprobó la restricción. No se presentan entradas distintas como aprobaciones de los escenarios originales.
 
@@ -166,16 +166,16 @@ Además, Sheets y MailApp no ofrecen conjuntamente una transacción indivisible:
 
 ## 6. Alcance de la validación experimental y consideraciones técnicas
 
-La columna «Pasa el escenario» se refiere a la entrada y al resultado efectivamente observados, no a una certificación de todos los criterios del requisito. RF1, RF2 y RF3 se acreditan mediante sus escenarios definidos; RF8 mediante CP13. RF6 acredita tres aceptaciones en menos de dos minutos, rechazo válido y rechazo de credenciales inválidas, duplicadas y tardías tras liberación.
+La columna «Pasa el escenario» se refiere a la entrada y al resultado efectivamente observados, no a una certificación de todos los criterios del requisito. RF01, RF02 y RF03 se acreditan mediante sus escenarios definidos; RF08 mediante CP13. RF06 acredita tres aceptaciones en menos de dos minutos, rechazo válido y rechazo de credenciales inválidas, duplicadas y tardías tras liberación.
 
 | Requisito | Alcance no cubierto por los ensayos de esta entrega |
 |---|---|
-| RF4 y RF5 | Fallo controlado de envío y reintentos; revisión individual del contenido de todos los avisos. |
-| RF6 | Respuesta vencida antes de la revisión que libera la cita, como escenario temporal aislado. |
-| RF7 (CP30) | Liberación sin candidato elegible o sin aceptación en un ensayo aislado. |
-| RNF1 | Verificación independiente de que todos los equipos estén apagados durante un evento temporal. |
-| RNF2 | Lote controlado de cinco solicitudes válidas con horarios libres y cinco inválidas, más fallo simulado de correo. |
-| RNF3 (CP32) | Ensayo del cambio de hora de cierre a las 19:00 y auditoría completa de historial y permisos. |
+| RF04 y RF05 | Fallo controlado de envío y reintentos; revisión individual del contenido de todos los avisos. |
+| RF06 | Respuesta vencida antes de la revisión que libera la cita, como escenario temporal aislado. |
+| RF07 (CP30) | Liberación sin candidato elegible o sin aceptación en un ensayo aislado. |
+| RNF01 | Verificación independiente de que todos los equipos estén apagados durante un evento temporal. |
+| RNF02 | Lote controlado de cinco solicitudes válidas con horarios libres y cinco inválidas, más fallo simulado de correo. |
+| RNF03 (CP32) | Ensayo del cambio de hora de cierre a las 19:00 y auditoría completa de historial y permisos. |
 
 Los resultados se circunscriben a las pruebas observadas. Las mejoras de recuperación y la centralización de la validación de texto descritas en la revisión técnica son recomendaciones, no cambios implementados.
 
