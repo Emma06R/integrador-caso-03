@@ -12,16 +12,19 @@
 | **Equipo** | Josué Emmanuel Ramírez Cruz ([@Emma06R](https://github.com/Emma06R)) · José Ricardo Orozco Sauceda ([@josericardo88-cloud](https://github.com/josericardo88-cloud)) |
 | **Materia** | Fundamentos de Ingeniería de Software (SCC-1007) · TecNM Campus Matehuala |
 | **Video de demostración** | [https://youtu.be/Cg82hqvKNJo](https://youtu.be/Cg82hqvKNJo) |
+| **Planeación** | [Sprints, hitos e issues](1-arranque.md) · [Tablero](https://github.com/Emma06R/integrador-caso-03/projects) · [Issues](https://github.com/Emma06R/integrador-caso-03/issues?q=is%3Aissue) |
 
 ## Contenido del repositorio
 
 | Archivo | Misión |
 |---|---|
+| [1-arranque.md](1-arranque.md) | 1 · Sprints, hitos, issues y responsables |
 | [2-negocio.md](2-negocio.md) | 2 · Lienzo del modelo de negocio y ahorro estimado |
 | [3-requisitos.md](3-requisitos.md) | 3 · Requisitos con su criterio «se cumple si…» |
 | [4-planos.md](4-planos.md) | 4 · Casos de uso, clases y trazabilidad |
 | [5-herramientas.md](5-herramientas.md) | 5 · Comparación de herramientas, ficha del stack y decisiones |
 | [6-flujo.md](6-flujo.md) y [/flujo](flujo) | 6 · Diagrama del flujo y código exportado |
 | [7-calidad.md](7-calidad.md) | 7 · Indicadores, pruebas y revisión de código |
+| [pruebas/](pruebas/resultados.md) | 7 · Pruebas de regresión y recuperación |
 
 > Todos los datos de pacientes del proyecto son **inventados**.
