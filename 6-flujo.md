@@ -8,7 +8,7 @@
 
 Automatizar la gestión de citas desde la recepción de una solicitud hasta su confirmación, liberación o reasignación, sin intervención administrativa durante el flujo ordinario. El consultorio recibe un reporte de la agenda del día siguiente. Se conservan los procesos P1–P8, los casos de uso CU01–CU10 y los requisitos definidos en las misiones 3 y 4.
 
-Este documento describe el diseño objetivo de la versión corregida. Existe una implementación inicial en `flujo/Codigo.gs`; las mejoras y su despliegue aún deben verificarse. No se presentan resultados de pruebas no realizadas.
+Este documento describe el flujo implementado en la versión V2.2 de [flujo/Codigo.gs](flujo/Codigo.gs), que corre en la nube con los activadores de Apps Script. El historial de versiones está en [flujo/versiones.md](flujo/versiones.md) y los resultados de las pruebas, en [7-calidad.md](7-calidad.md).
 
 ## 2. Entradas, almacenamiento y salidas
 
@@ -17,12 +17,13 @@ Este documento describe el diseño objetivo de la versión corregida. Existe una
 | Solicitudes | Google Forms: Pedir cita | Recibir datos ficticios y fecha/hora solicitada. |
 | Respuestas | Google Forms: Confirmar cita | Recibir folio, credencial privada, decisión y marca temporal. |
 | Disparador de formulario | ScriptApp | Ejecutar `alEnviarFormulario(e)` al llegar una respuesta vinculada. |
-| Disparador temporal | ScriptApp | Ejecutar `revisarPlazos()` cada 15 minutos inicialmente. |
+| Disparador temporal | ScriptApp | Ejecutar `revisarPlazos()` cada 15 minutos. |
 | Motor | Apps Script V8 | Validar, registrar, decidir, notificar y gestionar excepciones. |
 | Entradas originales | Respuestas de formulario 1 y 2 | Conservar las respuestas y detectar registros pendientes. |
 | Agenda | Citas | Conservar registros, estados, plazos y orden de espera. |
 | Parámetros | Configuración | Horario, días, anticipación, plazo, hora de reporte y referencias autorizadas a formularios. |
-| Eventos | Bitácora (propuesta) | Registrar fecha, folio, acción, resultado y reintentos sin credenciales privadas. |
+| Eventos | Bitácora | Registrar fecha, folio, acción, resultado y reintentos sin credenciales privadas. |
+| Avisos | Notificaciones | Cola de correos pendientes; cada aviso tiene hasta tres intentos separados 15 minutos. |
 | Salidas | MailApp y Sheets | Notificaciones, estados actualizados y reporte diario. |
 
 ## 3. Flujo A · Recepción de solicitudes (P1–P4)
@@ -145,32 +146,29 @@ El diagrama representa una revisión de todos los registros elegibles; cada cicl
 
 ## 7. Correspondencia con el modelo de análisis
 
-| Paso | Caso de uso | Requisitos | Funciones actuales o responsabilidades por adaptar |
+| Paso | Caso de uso | Requisitos | Funciones de V2.2 |
 |---|---|---|---|
-| P1 Recibir | CU01 | RF01, RNF01, RNF02 | `alEnviarFormulario`, identificación de origen |
-| P2 Validar | CU02, CU09 | RF02, RNF02, RNF03 | `revisarDatos_`, `revisarRestriccion_`, `leerConfig_` |
-| P3 Disponibilidad | CU03 | RF01, RF03 | `procesarSolicitud_`, `horarioOcupado_`, `buscarCitas_` |
-| P4 Notificar | CU04, CU10 | RF04, RNF02 | `avisar_`, `enviarCorreo_`, registro y reintentos |
-| P5 Recordatorio | CU05 | RF05, RNF01 | `revisarPlazos`, `enlaceConfirmar_` |
-| P6 Respuesta | CU06 | RF06, RNF03 | `procesarConfirmacion_`, validación de credencial y plazo |
-| P7 Vencimientos | CU07, CU10 | RF07, RNF01, RNF02 | `revisarPlazos`, `ofrecerHorario_` |
-| P8 Reporte | CU08 | RF08, RNF01 | `reporteDiario`, control de fecha de envío |
+| P1 Recibir | CU01 | RF01, RNF01, RNF02 | `alEnviarFormulario`, `ciclo_`, `consumir_`, `origenId_` |
+| P2 Validar | CU02, CU09 | RF02, RNF02, RNF03 | `revisarDatos_`, `revisarRestriccion_`, `leerConfig_`, `juntarFechaHora_` |
+| P3 Disponibilidad | CU03 | RF01, RF03 | `procesarSolicitud_`, `horarioOcupado_`, `espera_`, `actualizarLugares_` |
+| P4 Notificar | CU04, CU10 | RF04, RNF02 | `encolarRegistro_`, `encolar_`, `procesarAvisos_`, `enviarCorreo_` |
+| P5 Recordatorio | CU05 | RF05, RNF01 | `revisarPlazos`, `revisarCitas_`, `enviarAutorizacion_`, `enlaceConfirmar_` |
+| P6 Respuesta | CU06 | RF06, RNF03 | `procesarConfirmacion_`, `validarRespuesta_` |
+| P7 Vencimientos | CU07, CU10 | RF07, RNF01, RNF02 | `revisarCitas_`, `cerrarPlazo_`, `gestionarEspera_`, `enviarAutorizacion_` |
+| P8 Reporte | CU08 | RF08, RNF01 | `reporteDiario_` |
 
-## 8. Instalación y validación previstas
+## 8. Instalación y actualización
 
-1. Respaldar la hoja y el código activo, verificar propietario, zona horaria y activadores existentes. Evitar activadores duplicados instalados por distintos usuarios.
-2. Adaptar los formularios y agregar los campos de control a Citas sin borrar registros anteriores. Crear Bitácora y preparar una prueba aislada con datos ficticios.
-3. Corregir el script y comprobar las reglas antes de instalar los activadores de la versión corregida.
-4. Verificar el flujo con respuestas nuevas y datos inválidos, duplicados, vencimientos, lista de espera y reporte. No introducir datos reales de pacientes.
-5. Exportar el código y manifiesto a `/flujo` y sincronizar con GitHub. Excluir credenciales y datos de prueba privados.
-6. Grabar el video de dos minutos mostrando el disparo, la ejecución autónoma y el resultado. Identificar explícitamente cualquier plazo reducido o escenario preparado para demostración y restaurar la configuración normal.
-
-## 9. Evidencias
+1. **Instalación inicial (una vez):** ejecutar `prepararEntorno()` y después `configurar()` desde la cuenta del consultorio. Se crean las hojas Citas, Bitácora y Notificaciones y dos activadores: al enviar un formulario y cada 15 minutos.
+2. **Actualización a V2.2:** pegar el código nuevo en Apps Script, guardar y ejecutar `migrarOrigenes()` una sola vez. Los activadores, las hojas y los formularios se conservan; no se vuelve a ejecutar `configurar()`.
+3. **Sincronización:** cada cambio del código activo se copia a `/flujo` y se registra con su commit en [flujo/versiones.md](flujo/versiones.md).
+4. **Pruebas:** las pruebas en vivo usan datos ficticios; si se reduce un plazo para una demostración (por ejemplo, `horas_recordatorio`), se anota y se restaura el valor normal al terminar.
 
 ## 9. Evidencias
 
 - Código fuente y manifiesto: [flujo/](flujo/).
-- Versión final: [Cadencia V2.1](flujo/versiones.md).
+- Versión final: [Cadencia V2.2](flujo/versiones.md).
+- Pruebas de regresión y recuperación: [pruebas/resultados.md](pruebas/resultados.md).
 - Requisitos: [3-requisitos.md](3-requisitos.md).
 - Modelo de análisis: [4-planos.md](4-planos.md).
 - Herramientas: [5-herramientas.md](5-herramientas.md).

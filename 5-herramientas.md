@@ -71,7 +71,7 @@ La versión del runtime y la zona horaria se verificaron en [flujo/appsscript.js
 | GitHub | Servicio o API | Servicio web gestionado; rama main | Control de versiones, issues, hitos y tablero. | GitLab: la guía solicita GitHub. |
 | clasp | Herramienta sin código | 3.4.1 | Exporta el proyecto Apps Script para conservarlo en GitHub. No participa en la ejecución de citas. | Copiado manual: riesgo de omitir cambios o el manifiesto. |
 
-**Dependencias de desarrollo:** Node.js **24.15.0** y npm **11.12.1** son el entorno local necesario para instalar y ejecutar clasp. No son servicios del flujo ni lenguajes adicionales. clasp se clasifica como herramienta auxiliar sin código porque su uso de exportación no requiere escribir otro programa. No se incluyen librerías externas en el código de negocio.
+**Dependencias de desarrollo:** Node.js **24.15.0** y npm **11.12.1** son el entorno local necesario para instalar y ejecutar clasp; Node.js también ejecuta las pruebas simuladas de [pruebas/](pruebas/resultados.md), escritas en el mismo JavaScript del flujo y sin librerías externas. No son servicios del flujo ni lenguajes adicionales. clasp se clasifica como herramienta auxiliar sin código porque su uso de exportación no requiere escribir otro programa. No se incluyen librerías externas en el código de negocio.
 
 ## 4. Decisiones de diseño
 
@@ -97,10 +97,10 @@ Cuotas de referencia de una cuenta de consumidor según Google: 100 destinatario
 |---|---|
 | Un lenguaje por necesidad | JavaScript para la lógica del flujo. Markdown, Mermaid y JSON son formatos de documentación/configuración, no otros lenguajes de ejecución del negocio. |
 | Versiones | V8 y zona horaria comprobados en appsscript.json. Versiones locales comprobadas: Node.js 24.15.0, npm 11.12.1, Git 2.55.0.windows.5 y clasp 3.4.1. |
-| Reutilización | Centralizar validación de horarios, envíos, lectura de datos, control de estados y errores; verificar duplicación en la Misión 7. |
-| Sin páginas web | Forms como entrada y correo/Sheets como salida. Las plantillas HTML de correo no constituyen una interfaz web propia. |
+| Reutilización | Cada regla común existe en una sola función: `protegerTexto_` (fórmulas), `cerrarPlazo_` (liberación), `espera_` (lista de espera), `enviarCorreo_` (envíos) y `leerConfig_` (parámetros). La duplicación detectada en la Misión 7 se corrigió en V2.2 (commit `d831bd5`). |
+| Sin páginas web | Forms como entrada y correo/Sheets como salida. Desde V2.1 los correos se envían en texto plano, sin HTML. |
 | Ejecución en nube | Arquitectura seleccionada; demostrar con equipos apagados y activadores instalados. |
-| Código sincronizado | El código se exportó con clasp desde Apps Script el 6 de diciembre de 2026 y se publicó en /flujo en el commit `ab67399`. Cada modificación posterior se exporta y se registra en un commit. |
+| Código sincronizado | El código de `/flujo` es el mismo que corre en Apps Script. V2 se exportó con clasp el 6 de diciembre de 2026 (commit `ab67399`); V2.1 (`3ae5409`) y V2.2 (`d831bd5`) se registran en [flujo/versiones.md](flujo/versiones.md). |
 | Protección de información | No subir contraseñas, claves, credenciales de confirmación, datos personales ni archivos locales de autorización. El archivo `.gitignore` excluye `.clasprc.json`, `.clasp.json`, credenciales, variables de entorno y datos privados. Solo datos ficticios y buzones de prueba controlados por el equipo. |
 | Comprensión del equipo | Ambos integrantes explican las funciones, decisiones y pruebas; ningún archivo se incorpora sin propósito. |
 
@@ -113,7 +113,18 @@ Versiones comprobadas en la terminal del equipo el 6 de diciembre de 2026:
 | `git --version` | git version 2.55.0.windows.5 |
 | `clasp --version` | 3.4.1 |
 
-El proyecto activo de Apps Script se exportó con clasp a `/flujo` y se publicó en el commit `ab67399` (*feat: implementar motor de automatizacion Cadencia V2*). Los archivos locales de autorización de clasp quedan fuera del repositorio por el `.gitignore`.
+El proyecto activo de Apps Script se exportó con clasp a `/flujo` y se publicó en el commit `ab67399` (V2). Las versiones posteriores, V2.1 (`3ae5409`) y V2.2 (`d831bd5`), se registran con su commit en [flujo/versiones.md](flujo/versiones.md). Los archivos locales de autorización de clasp quedan fuera del repositorio por el `.gitignore`.
+
+**Manifiesto entregado** ([flujo/appsscript.json](flujo/appsscript.json)), que fija el runtime V8 y la zona horaria del consultorio:
+
+```json
+{
+  "timeZone": "America/Mexico_City",
+  "dependencies": {},
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8"
+}
+```
 
 ## 7. Referencias y estado de validación
 
@@ -131,4 +142,4 @@ Guía del proyecto integrador, pp. 12–16. Documentación oficial consultada el
 - [GitHub Actions: eventos programados](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 - [GitHub Actions: facturación](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
-**Estado:** herramientas seleccionadas y justificadas, versiones verificadas y automatización Cadencia V2.1 implementada en la nube. El código fuente se encuentra sincronizado con GitHub en el commit `3ae5409`. Los resultados de la evaluación experimental se documentan en [7-calidad.md](7-calidad.md).
+**Estado:** herramientas seleccionadas y justificadas, versiones verificadas y automatización Cadencia V2.2 implementada en la nube. El código fuente se encuentra sincronizado con GitHub en el commit `d831bd5`. Los resultados de la evaluación experimental se documentan en [7-calidad.md](7-calidad.md).

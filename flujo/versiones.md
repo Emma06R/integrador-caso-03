@@ -1,4 +1,4 @@
-# Versiones y exportación · CADENCIA V2
+# Versiones y exportación · CADENCIA V2.2
 
 **Empresa:** Cadencia  
 **Cliente ficticio:** Consultorio Dental Sonrisa Clara  
@@ -25,8 +25,11 @@ El manifiesto establece la zona horaria `America/Mexico_City`, el runtime `V8`, 
 |---|---|---|---|
 | 06/12/2026 | V2 | `flujo/Codigo.gs`, `flujo/appsscript.json` | [ab67399](https://github.com/Emma06R/integrador-caso-03/commit/ab67399bf10018dcbab5e597723bdf997405a8a6) |
 | 06/12/2026 | V2.1 | Mejoras de presentación de correos en texto plano, sin HTML ni CSS | [3ae5409](https://github.com/Emma06R/integrador-caso-03/commit/3ae5409f856a3bd7e89e1f9d24ec696d8213faad) |
+| 10/12/2026 | V2.2 | Lógica repetida centralizada (`protegerTexto_`, `cerrarPlazo_`, `espera_`), origen guardado como texto `S<hoja>-F<fila>` y función `migrarOrigenes()` para los registros anteriores | [d831bd5](https://github.com/Emma06R/integrador-caso-03/commit/d831bd5) |
 
 La exportación se realizó con clasp 3.4.1 mediante `clasp clone-script` en una carpeta independiente. Se descargaron dos archivos fuente: `Código.js` y `appsscript.json`. El primero se incorporó al repositorio como `Codigo.gs` para conservar el nombre original. La comprobación local `node --check` no mostró errores. El commit se publicó en la rama `main` y se verificó en GitHub. No se ejecutó `clasp push` como parte de la exportación.
+
+V2.2 se aplicó al revés: el cambio se escribió y probó primero en el repositorio con las pruebas de [pruebas/](../pruebas/resultados.md), después se pegó en Apps Script, se ejecutó `migrarOrigenes()` una vez y se probó en vivo el 10/12/2026 antes de registrar el commit. El código de `/flujo` es el mismo que corre en Apps Script.
 
 Esta evidencia acredita la exportación y publicación; no se adjunta una comparación independiente de hashes entre la nube y el repositorio ni se afirma que todas las pruebas funcionales estén aprobadas.
 

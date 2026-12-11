@@ -77,7 +77,7 @@ flowchart LR
 
 ## 2. Diagrama de clases
 
-El siguiente es un **modelo lógico de análisis**, no un diagrama de clases ya existentes en el código. El archivo [flujo/Codigo.gs](flujo/Codigo.gs) usa funciones JavaScript y filas de Google Sheets. Las clases representan datos y responsabilidades que pueden implementarse mediante objetos, funciones y hojas sin convertir el proyecto a programación orientada a objetos.
+El siguiente es un **modelo lógico de análisis**, no un diagrama de clases ya existentes en el código. Corresponde a la versión implementada V2.2; la sección 4 indica qué funciones cumplen cada responsabilidad. El archivo [flujo/Codigo.gs](flujo/Codigo.gs) usa funciones JavaScript y filas de Google Sheets. Las clases representan datos y responsabilidades que pueden implementarse mediante objetos, funciones y hojas sin convertir el proyecto a programación orientada a objetos.
 
 ```mermaid
 classDiagram
@@ -103,7 +103,6 @@ classDiagram
         +Date venceEn
         +Date confirmadaEn
         -String credencialHash
-        -String tipoCredencial
         +ocupaHorario() boolean
         +estaVencida(fecha) boolean
         +cambiarEstado(estado)
@@ -121,6 +120,7 @@ classDiagram
         +String hojaCitas
         +registrar(solicitud, estado) Cita
         +buscarPorFolio(folio) Cita
+        +buscarPorOrigen(idOrigen) Cita
         +estaOcupado(inicio) boolean
         +primeroElegible(inicio, fecha) Cita
         +buscarPorFecha(fecha) Cita[]
@@ -132,7 +132,6 @@ classDiagram
         +int inicioDescanso
         +int finDescanso
         +int horaCierre
-        +int duracionMinutos
         +int horasRecordatorio
         +int horasConfirmacion
         +int horaReporte
@@ -150,17 +149,18 @@ classDiagram
         +generarReporte()
         +reintentarPendientes()
         +configurar()
+        +migrarOrigenes()
     }
     class Notificador {
         +String servicioCorreo
         +crearEnlace(folio, credencial) String
+        +encolar(cita, clave)
+        +procesarPendientes()
         +enviar(destino, mensaje) boolean
     }
     class Bitacora {
         +String hojaEventos
-        +registrar(idEvento, fecha, folio, accion, resultado, detalle)
-        +yaProcesado(idEvento) boolean
-        +buscarPendientes()
+        +registrar(fecha, folio, accion, resultado, detalle)
     }
     class Reporte {
         +Date fechaAgenda
@@ -235,18 +235,22 @@ La columna «Paso del flujo» utiliza los procesos P1–P8 definidos en la Misi�
 
 **Verificación documental:** 11 de 11 requisitos asociados a casos de uso y pasos del flujo; 9 de 9 clases asociadas al menos a un requisito. La cobertura documental no significa que las pruebas de funcionamiento hayan sido aprobadas.
 
-## 4. Correspondencia con el código existente
+## 4. Correspondencia con el código implementado (V2.2)
 
-| Responsabilidad del modelo | Funciones existentes en Codigo.gs | Estado o ajuste pendiente |
+Cada clase del modelo se cumple con funciones de [flujo/Codigo.gs](flujo/Codigo.gs). Todas las funciones del archivo aparecen en esta tabla.
+
+| Clase del modelo | Funciones en Codigo.gs (V2.2) | Cómo cumplen la responsabilidad |
 |---|---|---|
-| Solicitud y validación | `alEnviarFormulario`, `procesarSolicitud_`, `revisarDatos_`, `revisarRestriccion_`, `juntarFechaHora_` | Identificación de entradas, validación estricta y anticipación mínima. |
-| Cita y Agenda | `buscarCitas_`, `cambiar_`, `horarioOcupado_`, `mismoHorario_`, `ofrecerHorario_` | Folios únicos, orden estable, plazos explícitos y consistencia de reservas. |
-| Respuesta | `procesarConfirmacion_`, `enlaceConfirmar_` | Verificar credencial, estado y marca temporal; evitar reprocesamientos. |
-| Configuracion | `configurar`, `leerConfig_`, `zona_` | Validar parámetros; proteger las restricciones del caso y conservar configuración fuera del código. |
-| MotorCadencia | `alEnviarFormulario`, `revisarPlazos`, `ofrecerHorario_`, `reporteDiario` | Coordinar plazos, respuestas pendientes, reintentos y reporte sin intervención administrativa. |
-| Notificador | `avisar_`, `enviarCorreo_`, `plantilla_`, `enlaceConfirmar_` | Comprobar resultado del envío antes de iniciar plazos y agregar registro y reintentos. |
-| Bitacora | Columna Notas y registros de consola | Proponer registro persistente de eventos y resultados, sin credenciales privadas. |
-| Reporte | `reporteDiario` | Validar contenido, hora objetivo y prevención de duplicados. |
+| Solicitud | `consumir_`, `procesarSolicitud_`, `revisarDatos_`, `juntarFechaHora_`, `origenId_` | Leen cada respuesta una sola vez desde el último punto guardado, la identifican con su origen (`S<hoja>-F<fila>`) y validan sus datos. |
+| Cita | `cambiar_`, `cerrarPlazo_`, `hash_` | Cambian estado y plazos en una sola escritura; la credencial se guarda solo como hash SHA-256. |
+| Respuesta | `procesarConfirmacion_`, `validarRespuesta_` | Comprueban estado, credencial, marca temporal y decisión antes de confirmar o cancelar. |
+| Agenda | `citas_`, `horarioOcupado_`, `espera_`, `actualizarLugares_`, `normalizarOrigen_`, `mismo_` | Consultan las citas, las reservas activas, la cola de espera por orden de llegada y el origen de cada registro. |
+| Configuracion | `leerConfig_`, `revisarRestriccion_`, `prepararEntorno`, `configurar`, `libro_`, `prepararHoja_`, `validarEncabezados_` | Validan los parámetros de la hoja Configuración y preparan hojas y activadores. El domingo y el descanso de 14:00 a 16:00 se aplican también de forma fija. |
+| MotorCadencia | `alEnviarFormulario`, `revisarPlazos`, `ciclo_`, `revisarCitas_`, `gestionarEspera_`, `enviarAutorizacion_`, `migrarOrigenes` | Coordinan el ciclo con candado: respuestas, solicitudes, recordatorios, vencimientos y ofertas. `migrarOrigenes` normaliza los registros anteriores una sola vez. |
+| Notificador | `enlaceConfirmar_`, `camposConfirmacion_`, `encolar_`, `encolarRegistro_`, `procesarAvisos_`, `enviarCorreo_`, `formatoCorreoCadencia_` | Crean el enlace prellenado, mantienen la cola de avisos con hasta tres intentos y envían correos en texto plano. |
+| Bitacora | `evento_` | Registra cada acción y resultado sin credenciales ni datos de contacto. |
+| Reporte | `reporteDiario_` | Envía una vez al día, desde las 20:00, el resumen de las citas del día siguiente. |
+| Apoyo compartido | `textoCelda_`, `protegerTexto_`, `limpiar_`, `normalizar_`, `correoValido_`, `fechaValida_`, `fmt_`, `puedeReintentar_` | Reglas comunes usadas por varias clases; cada una existe en un solo lugar. |
 
 ## 5. Validación y alcance
 
@@ -254,6 +258,6 @@ La columna «Paso del flujo» utiliza los procesos P1–P8 definidos en la Misi�
 - No se introduce una página web, aplicación móvil, expediente clínico ni intervención administrativa en el flujo ordinario.
 - Se conserva una sola agenda y las citas de una hora definidas por el equipo.
 - No se exige crear clases JavaScript físicas: se modela el comportamiento y se conserva el enfoque funcional de Apps Script.
-- Las mejoras propuestas en la Misión 3 todavía deben implementarse y verificarse en las misiones 6 y 7.
+- Las mejoras propuestas en la Misión 3 están implementadas en V2.2; sus pruebas se documentan en [7-calidad.md](7-calidad.md) y [pruebas/resultados.md](pruebas/resultados.md).
 
 **Referencias internas:** guía del proyecto integrador, p. 12 (Misión 4); [3-requisitos.md](3-requisitos.md); [5-herramientas.md](5-herramientas.md); [flujo/Codigo.gs](flujo/Codigo.gs).
