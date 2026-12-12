@@ -181,16 +181,26 @@ Revisión realizada el 10/12/2026, apoyada en una revisión técnica asistida de
 | Hay páginas web, HTML o archivos de interfaz que el proyecto no pide | No | Los correos se envían en texto plano (`body`) desde `enviarCorreo_`; no hay páginas ni archivos HTML | No aplica |
 | Hallazgo adicional: el origen de la solicitud se guarda en un formato que Sheets convierte en hora | Sí | `consumir_` (líneas 116–117) y `procesarSolicitud_` (línea 124): `406281885:10` se mostró como `406281885:10:00` en O10 y O11, y la comparación estricta fallaba | [d831bd5](https://github.com/Emma06R/integrador-caso-03/commit/d831bd5): origen `S<hoja>-F<fila>`, comparación normalizada y `migrarOrigenes()`; comprobado en P10 y P11 |
 
+
 ### 5.2 Revisión de José Ricardo al trabajo de Josué
 
-Revisa los commits de Josué: la portada (README), la actualización de `5-herramientas.md`, la corrección V2.2 de `Codigo.gs` y las pruebas de `pruebas/`. La llena José Ricardo desde su cuenta, con su propio commit.
+**Fecha de revisión:** 12 de diciembre de 2026.
+
+Se revisaron con asistencia técnica las correcciones de Cadencia V2.2, la documentación actualizada y las pruebas de regresión y recuperación. Se reprodujeron localmente las 13 pruebas, obteniendo resultados satisfactorios en todos los escenarios evaluados.
 
 | Revisión | Sí / No | Dónde (archivo y línea) | Commit de la corrección |
 |---|---|---|---|
-| Hay lógica repetida en dos o más lugares | | | |
-| Hay archivos o código que no se usan | | | |
-| Las versiones del archivo coinciden con la ficha del stack | | | |
-| Hay páginas web, HTML o archivos de interfaz que el proyecto no pide | | | |
+| Hay lógica repetida en dos o más lugares | No en los hallazgos revisados | Codigo.gs, líneas 199, 416, 447 y 449. Se centralizaron las reglas de vencimiento y protección de texto. | d831bd5 |
+| Hay archivos o código que no se usan | No se identificaron en los componentes revisados | Codigo.gs y carpeta pruebas. Los archivos de simulación se utilizan para verificar el funcionamiento. | No aplica |
+| Las versiones del archivo coinciden con la ficha del stack | Sí | 5-herramientas.md y flujo/versiones.md. Versiones comprobadas mediante PowerShell. | Evidencia de versiones y sincronización |
+| Hay páginas web, HTML o archivos de interfaz que el proyecto no pide | No | Codigo.gs utiliza Forms, Sheets y correo en texto plano. | No aplica |
+| Hallazgo adicional: cobertura del reporte diario | Sí | pruebas/ejecutar.js, líneas 152–160. P13 verifica la generación única del reporte, pero no concilia todo su contenido después de un lote mixto y un fallo de correo. | Ampliación de pruebas |
+
+**Evidencia de reproducción independiente:**
+
+![Resultados de las 13 pruebas de regresión](pruebas-regresion-v22.png)
+
+La revisión confirma los resultados de las pruebas simuladas y la sincronización del código desplegado con el repositorio, sin diferencias de contenido al ignorar los saltos de línea.
 
 ### Límites técnicos que no dependen del código
 
