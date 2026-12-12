@@ -202,6 +202,17 @@ Se revisaron con asistencia técnica las correcciones de Cadencia V2.2, la docum
 
 La revisión confirma los resultados de las pruebas simuladas y la sincronización del código desplegado con el repositorio, sin diferencias de contenido al ignorar los saltos de línea.
 
+#### Corrección del hallazgo de la revisión recíproca
+
+Se incorporó la prueba P14 mediante el commit [bcbcd4f](https://github.com/Emma06R/integrador-caso-03/commit/bcbcd4f6d8ab2acbeb6ad0932b37a8daa08bd4ab).
+
+La ejecución del 12 de diciembre confirmó la recuperación ante fallos de correo y la coincidencia de los totales, folios, horarios y estados del reporte con la agenda simulada.
+
+**Resultado final: 14/14 pruebas satisfactorias.**
+
+![Evidencia de la validación final](pruebas-finales-v22.png)
+
+**Estado del hallazgo:** corregido y verificado mediante pruebas simuladas.
 ### Límites técnicos que no dependen del código
 
 Sheets y MailApp no ofrecen una transacción única: si la plataforma falla justo después de enviar un correo y antes de guardar su resultado, ese aviso podría repetirse. Las cuotas diarias de correo y la puntualidad de los activadores (ventana de hasta 15 minutos) también son límites de la plataforma.
