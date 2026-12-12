@@ -164,7 +164,37 @@ Se contrastó el correo recibido con la agenda. El correo presenta ocho registro
 Solo las tres citas confirmadas representan reservas activas en la agenda del 07/12; las demás filas documentan solicitudes y su resultado. El reporte incluye todos los estados para facilitar la trazabilidad, no ocho consultas confirmadas.
 
 La evidencia se conserva en las hojas y buzones de prueba privados. Se evita publicar direcciones de correo, credenciales, enlaces de confirmación o datos personales. El [video de demostración](https://youtu.be/Cg82hqvKNJo) se encuentra enlazado desde el README.
+### Evidencias complementarias posteriores a la entrega
 
+Fecha de verificación: 12 de diciembre de 2026.
+
+Se consultaron nuevamente las hojas Citas, Bitácora y Notificaciones para comprobar la continuidad operativa de Cadencia y la implementación de las correcciones V2.2.
+
+| Fecha y hora | Evento | Resultado |
+|---|---|---|
+| 08/12/2026 10:24:26 | Vencimiento sin candidatos en espera | Horario liberado correctamente |
+| 08/12/2026 11:24:34 | Reasignación de horario | Oferta enviada al paciente en espera |
+| 08/12/2026 14:39:34 | Vencimiento de oferta anterior | Nueva oferta al siguiente candidato |
+| 10/12/2026 19:13:17 | Migración de identificadores V2.2 | 26 identificadores normalizados |
+| 10/12/2026 19:23:05 | Nueva solicitud V2.2 | Cita agendada en 5 segundos |
+| 10/12/2026 19:23:07 | Notificación inicial | Envío aceptado en 7 segundos desde la solicitud |
+| 11/12/2026 10:09:35 | Recordatorio automático | Envío satisfactorio |
+| 11/12/2026 10:22:27 | Confirmación de cita | Procesada en 3 segundos |
+| 11/12/2026 20:09:28 | Reporte diario | Generado correctamente |
+
+#### Resultados acumulados
+
+- 27 solicitudes registradas.
+- 27 avisos iniciales aceptados por MailApp en el primer intento.
+- 4 confirmaciones válidas.
+- 26 identificadores anteriores migrados correctamente.
+- 27 registros con identificadores normalizados.
+- 6 reportes diarios consecutivos generados dentro de la ventana establecida, del 6 al 11 de diciembre.
+- 14 de 14 pruebas de regresión y recuperación satisfactorias en un entorno simulado.
+
+La prueba CP31 del 6 de diciembre acredita el procesamiento de una solicitud desde un dispositivo móvil con el equipo local apagado, según el reporte del participante y los registros temporales del sistema. La verificación independiente se contempla durante la demostración ante el docente.
+
+Se conservan las mediciones y los 26 registros de la evaluación original. Las evidencias posteriores complementan dicha evaluación sin sustituir sus resultados históricos.
 ## 5. Revisión cruzada del código
 
 Cada integrante revisa lo que hizo el otro, con la tabla de la guía. Lo que se encontró se corrigió y se anotó el commit.
