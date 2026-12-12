@@ -143,3 +143,18 @@ Guía del proyecto integrador, pp. 12–16. Documentación oficial consultada el
 - [GitHub Actions: facturación](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
 **Estado:** herramientas seleccionadas y justificadas, versiones verificadas y automatización Cadencia V2.2 implementada en la nube. El código fuente se encuentra sincronizado con GitHub en el commit `d831bd5`. Los resultados de la evaluación experimental se documentan en [7-calidad.md](7-calidad.md).
+
+## Evidencia de versiones instaladas
+
+El 12 de diciembre de 2026 se verificaron nuevamente las versiones de las herramientas locales utilizadas en Cadencia:
+
+- Node.js: 24.15.0.
+- npm: 11.12.1.
+- Git: 2.55.0.windows.5.
+- clasp: 3.4.1.
+
+Todas coinciden con la ficha tecnológica y el registro de versiones del proyecto.
+
+![Evidencia de versiones instaladas](versiones-herramientas.png)
+
+El entorno de ejecución en la nube se documenta en el [manifiesto de Apps Script](flujo/appsscript.json).
