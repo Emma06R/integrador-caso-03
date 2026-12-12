@@ -56,3 +56,19 @@ Revisar el código, ejecutar `node --check` sobre el archivo JavaScript exportad
 El archivo [.gitignore](../.gitignore) excluye archivos locales de configuración y autenticación, credenciales y respaldos privados. No publicar contraseñas, tokens, enlaces de confirmación privados ni registros de pacientes. Solo se emplean datos ficticios y buzones autorizados en las pruebas.
 
 La ejecución ordinaria depende de los activadores de Google Apps Script, no de la computadora del equipo ni de GitHub. Los resultados funcionales se documentan por separado en la Misión 7.
+
+
+## 5. Verificación de sincronización V2.2
+
+El 12 de diciembre de 2026 se descargó el código activo de Google Apps Script mediante `clasp pull` y se comparó con la versión publicada en GitHub.
+
+Resultados:
+
+- Codigo.gs: coincidencia del contenido al ignorar diferencias de saltos de línea.
+- appsscript.json: coincidencia exacta de hashes.
+- Comparación mediante Git: código de salida 0.
+- No fue necesario modificar el código desplegado.
+
+![Evidencia de sincronización V2.2](../sincronizacion-v22.png)
+
+![Versiones de herramientas instaladas](../versiones-herramientas.png)
