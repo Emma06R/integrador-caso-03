@@ -35,3 +35,19 @@ Para comparar con otra versión se agrega su ruta como segundo argumento.
 Resultado: 13 de 13 pruebas pasan; versión anterior: 11 de 12.
 
 Versión anterior, P10: origen guardado como «406281885:10:00»; al reintentar hay 2 cita(s) de las 10:00: Agendada, En espera
+
+## Ampliación de pruebas — 12 de diciembre de 2026
+
+Como resultado de la revisión cruzada realizada por José Ricardo, se incorporó la prueba P14 para ampliar la cobertura del reporte diario.
+
+| Prueba | Requisito | Escenario | Resultado | Pasa |
+|---|---|---|---|---|
+| P14 | RF04, RF08, RNF02 | Lote de cinco solicitudes válidas y cinco inválidas, fallos simulados de correo y conciliación del reporte | 10 registros procesados, aviso recuperado, fallo registrado, reporte único, totales y detalles correctos | Sí |
+
+**Resultado actualizado: 14 de 14 pruebas satisfactorias en V2.2.**
+
+**Commit de la ampliación:** bcbcd4f.
+
+![Resultados finales de las pruebas](../pruebas-finales-v22.png)
+
+Las pruebas se ejecutaron localmente mediante Node.js en un entorno simulado, sin modificar el sistema desplegado.
