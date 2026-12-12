@@ -30,3 +30,13 @@ Cada sprint corresponde a una revisión y tiene su hito en GitHub.
 
 - [Commits de Josué Emmanuel Ramírez Cruz](https://github.com/Emma06R/integrador-caso-03/commits?author=Emma06R)
 - [Commits de José Ricardo Orozco Sauceda](https://github.com/Emma06R/integrador-caso-03/commits?author=josericardo88-cloud)
+
+- ## Evidencia de planeación
+
+El 12 de diciembre de 2026, como parte de la atención a las observaciones de la primera revisión, se incorporaron al tablero los tres sprints y se asignaron las siete misiones a sus respectivas iteraciones, conservando los responsables e hitos originales.
+
+![Planeación por sprints](planeacion-sprints.png)
+
+[Consultar tablero de GitHub Projects](https://github.com/users/Emma06R/projects/2)
+
+[Consultar las siete issues cerradas](https://github.com/Emma06R/integrador-caso-03/issues?q=is%3Aissue+is%3Aclosed)
