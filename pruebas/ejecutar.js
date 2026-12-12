@@ -158,6 +158,95 @@ const escenarios = [
     const cuerpo = t.correos.find(c => c.to === 'consultorio@prueba.mx');
     return { obtenido: `19:50 ${r1}, 20:05 ${r2}, 20:20 ${r3} reportes; asunto «${cuerpo ? cuerpo.subject : '—'}»`, pasa: r1 === 0 && r2 === 1 && r3 === 1 && cuerpo && /2026-12-16/.test(cuerpo.subject) };
   } },
+    { id: 'P14', req: 'RF04, RF08, RNF02', nombre: 'Reporte conciliado tras lote mixto y fallos de correo', correr(t) {
+    const dia = '16/12/2026';
+
+    // Cinco solicitudes válidas, con una en lista de espera.
+    t.fallarCorreo(1);
+    t.pedir({ dia, hora: '09:00' });
+    const falloInicial = t.avisos()[0].estado === 'Pendiente';
+
+    ['10:00', '10:00', '11:00', '12:00'].forEach(
+      hora => t.pedir({ dia, hora })
+    );
+
+    // Cinco solicitudes inválidas.
+    ['14:00', '15:00', '09:30'].forEach(
+      hora => t.pedir({ dia, hora })
+    );
+    t.pedir({ dia, hora: '16:00', tel: 'abc' });
+    t.pedir({ dia, hora: '17:00', nombre: '' });
+
+    // Recuperar el aviso inicial.
+    t.avanzar(15);
+    t.revisar();
+    const recuperado = t.avisos()[0].estado === 'Enviado'
+      && t.avisos()[0].intentos === 2;
+
+    // Procesar recordatorios antes del reporte.
+    t.poner('15/12/2026 19:50');
+    t.revisar();
+
+    const reportes = () => t.correos.filter(
+      c => c.to === 'consultorio@prueba.mx'
+    );
+
+    // Simular un fallo en el primer envío del reporte.
+    t.poner('15/12/2026 20:00');
+    t.fallarCorreo(1);
+    t.revisar();
+    const falloReporte = reportes().length === 0
+      && t.bitacora().some(
+        b => b.accion === 'Reporte' && b.resultado === 'ERROR'
+      );
+
+    // Reintentar y comprobar que no se duplique.
+    t.poner('15/12/2026 20:15');
+    t.revisar();
+    t.poner('15/12/2026 20:30');
+    t.revisar();
+
+    const citas = t.citas();
+    const esperados = {
+      Agendada: 0,
+      Recordada: 4,
+      Confirmada: 0,
+      'En espera': 1,
+      Ofrecida: 0,
+      Liberada: 0,
+      Cancelada: 0,
+      'Sin respuesta': 0,
+      Rechazada: 3,
+      'Con error': 2
+    };
+
+    const correo = reportes()[0];
+    const lineas = correo ? correo.body.split('\n') : [];
+
+    const totalesOK = Object.entries(esperados).every(
+      ([estado, cantidad]) =>
+        citas.filter(c => c.Estado === estado).length === cantidad
+        && lineas.includes(estado + ': ' + cantidad)
+    );
+
+    const detallesEsperados = citas.map(
+      c => c['Hora#'] + ' | ' + c.Folio + ' | ' + c.Estado
+    ).sort();
+
+    const detallesCorreo = lineas.filter(
+      l => /^\d{2}:\d{2} \| /.test(l)
+    ).sort();
+
+    const detalleOK = JSON.stringify(detallesEsperados)
+      === JSON.stringify(detallesCorreo);
+
+    return {
+      obtenido: `Registros: ${citas.length}; aviso recuperado: ${recuperado}; fallo de reporte registrado: ${falloReporte}; reportes: ${reportes().length}; totales correctos: ${totalesOK}; detalle correcto: ${detalleOK}`,
+      pasa: citas.length === 10 && falloInicial && recuperado
+        && falloReporte && reportes().length === 1
+        && totalesOK && detalleOK
+    };
+  } },
 ];
 
 function correrTodo(ruta) {
