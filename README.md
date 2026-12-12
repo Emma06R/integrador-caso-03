@@ -11,7 +11,7 @@
 | **Cómo funciona** | El paciente pide su cita en un formulario de Google → un script de Google Apps Script la valida y la registra → los recordatorios, la confirmación y la lista de espera corren solos en la nube → el consultorio recibe el reporte por correo. |
 | **Equipo** | Josué Emmanuel Ramírez Cruz ([@Emma06R](https://github.com/Emma06R)) · José Ricardo Orozco Sauceda ([@josericardo88-cloud](https://github.com/josericardo88-cloud)) |
 | **Materia** | Fundamentos de Ingeniería de Software (SCC-1007) · TecNM Campus Matehuala |
-| **Video de demostración** | [https://youtu.be/Cg82hqvKNJo](https://youtu.be/Cg82hqvKNJo) |
+| **Video de demostración** | [https://youtu.be/Cg82hqvKNJo](https://drive.google.com/file/d/1L1oKbvxMJmxxawrb6Uk2I3nhVh95LiI7/view?usp=sharing) |
 | **Planeación** | [Sprints, hitos e issues](1-arranque.md) · [Tablero](https://github.com/Emma06R/integrador-caso-03/projects) · [Issues](https://github.com/Emma06R/integrador-caso-03/issues?q=is%3Aissue) |
 
 ## Contenido del repositorio
