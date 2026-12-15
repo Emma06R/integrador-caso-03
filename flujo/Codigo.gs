@@ -1,9 +1,4 @@
 /** CADENCIA V2.2 — Sonrisa Clara (prototipo con datos ficticios).
- * Instalación: prepararEntorno() y después configurar(), una sola cuenta.
- * Actualización desde V2.1: pegar este código y ejecutar migrarOrigenes() una sola vez.
- * V2.2: identificador de origen como texto (S<hoja>-F<fila>) y lógica repetida centralizada.
- * Las filas de V1 se conservan; V2 solo procesa respuestas posteriores a la preparación.
- * No ordenar, borrar ni insertar filas en las hojas de respuestas durante las pruebas.
  */
 const TZ = 'America/Mexico_City';
 const HORA = 3600000;
